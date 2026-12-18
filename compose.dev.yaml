@@ -1,0 +1,140 @@
+# DESARROLLO: código montado desde el host, recarga en caliente y herramientas locales.
+# Todo queda ligado a 127.0.0.1: nada de este entorno es accesible desde la red.
+#   https://localhost:8443          tienda (SSR)
+#   https://localhost:8443/admin/   panel
+#   https://localhost:8443/api/...  API; Swagger UI en /api/swagger-ui.html
+#   https://localhost:8443/mailpit/ correos capturados
+
+services:
+  # En desarrollo el job compila y ejecuta el código montado (perfil migrate) antes de arrancar el backend.
+  migration:
+    build:
+      target: dev
+    image: saludplena/backend-dev:local
+    entrypoint: ["sh", "./mvnw", "-B", "-ntp", "-q", "spring-boot:run", "-Dspring-boot.run.profiles=migrate"]
+    working_dir: /workspace
+    volumes:
+      - ./backend:/workspace
+      - maven_cache:/root/.m2
+    # app: descarga de dependencias de Maven la primera vez.
+    networks: [app, data]
+
+  backend:
+    build:
+      target: dev
+    image: saludplena/backend-dev:local
+    environment:
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+    volumes:
+      - ./backend:/workspace
+      - maven_cache:/root/.m2
+    networks: [app, data, mail]
+    healthcheck:
+      # La primera compilación descarga dependencias: margen amplio.
+      start_period: 300s
+      retries: 30
+
+  # Instala node_modules una sola vez en un volumen compartido (los bind mounts de Windows son lentos).
+  frontend-deps:
+    build:
+      context: ./frontend
+      target: dev
+    image: saludplena/frontend-dev:local
+    command:
+      - sh
+      - -c
+      - |
+        if cmp -s package-lock.json node_modules/.lock-snapshot; then
+          echo "node_modules al día"
+        else
+          npm ci --no-audit && cp package-lock.json node_modules/.lock-snapshot
+        fi
+    volumes:
+      - ./frontend:/work
+      - node_modules:/work/node_modules
+      - npm_cache:/root/.npm
+    networks: [app]
+    restart: "no"
+
+  storefront:
+    build:
+      target: dev
+    image: saludplena/frontend-dev:local
+    command: ["npx", "ng", "serve", "storefront"]
+    depends_on:
+      frontend-deps:
+        condition: service_completed_successfully
+    volumes:
+      - ./frontend:/work
+      - node_modules:/work/node_modules
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4200/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      start_period: 120s
+      retries: 30
+
+  admin:
+    build:
+      target: dev
+    image: saludplena/frontend-dev:local
+    command: ["npx", "ng", "serve", "admin"]
+    depends_on:
+      frontend-deps:
+        condition: service_completed_successfully
+    volumes:
+      - ./frontend:/work
+      - node_modules:/work/node_modules
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4201/admin/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      start_period: 120s
+      retries: 30
+
+  gateway:
+    environment:
+      GATEWAY_HTTPS_PORT: ${GATEWAY_HTTPS_PORT:-8443}
+    ports:
+      - "127.0.0.1:${GATEWAY_HTTPS_PORT:-8443}:443"
+      - "127.0.0.1:${GATEWAY_HTTP_PORT:-8088}:80"
+    volumes:
+      - ./infrastructure/caddy/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+    networks: [edge, app, mail]
+
+  # Capturador SMTP: recibe todo el correo del backend y nunca lo reenvía.
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    environment:
+      MP_WEBROOT: /mailpit/
+      MP_MAX_MESSAGES: "500"
+      TZ: UTC
+    networks: [mail]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz", "--webroot", "/mailpit/"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Diagnóstico de la base (perfil tools): docker compose ... --profile tools up -d adminer
+  adminer:
+    image: adminer:5.5.1@sha256:4b04b8cac0ff85bccb3a1e65b63326bdb49baef4b75f81be8af5c67a6882bb96
+    profiles: [tools]
+    environment:
+      ADMINER_DEFAULT_SERVER: db
+    ports:
+      - "127.0.0.1:8081:8080"
+    networks: [data, tools]
+
+networks:
+  # mail: backend, capturador y gateway (para su interfaz web); sin salida a internet.
+  mail:
+    internal: true
+  tools: {}
+
+volumes:
+  maven_cache: {}
+  node_modules: {}
+  npm_cache: {}

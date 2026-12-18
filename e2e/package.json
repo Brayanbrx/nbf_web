@@ -1,0 +1,12 @@
+{
+  "name": "saludplena-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pruebas E2E y smoke tests contra el gateway (se ejecutan en el contenedor oficial de Playwright).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0"
+  }
+}

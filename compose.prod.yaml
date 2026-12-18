@@ -1,0 +1,75 @@
+# PRODUCCIÓN: imágenes inmutables, reinicio automático, límites de recursos y TLS.
+# Variables obligatorias en .env (ver .env.example): SITE_DOMAIN, ACME_EMAIL, APP_VERSION.
+# En el VPS las imágenes se obtienen del registro fijadas por digest (F10); aquí también se pueden construir.
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+
+services:
+  db:
+    <<: *hardening
+    deploy:
+      resources:
+        limits: { cpus: "1.5", memory: 2g }
+
+  migration:
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512m }
+
+  backend:
+    <<: *hardening
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    environment:
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_FROM: ${MAIL_FROM:-}
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 2g }
+
+  storefront:
+    <<: *hardening
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    environment:
+      NG_ALLOWED_HOSTS: ${SITE_DOMAIN:?Define SITE_DOMAIN en .env}
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 768m }
+
+  admin:
+    <<: *hardening
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits: { cpus: "0.25", memory: 128m }
+
+  gateway:
+    <<: *hardening
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?Define SITE_DOMAIN en .env}
+      ACME_EMAIL: ${ACME_EMAIL:?Define ACME_EMAIL en .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./infrastructure/caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 256m }

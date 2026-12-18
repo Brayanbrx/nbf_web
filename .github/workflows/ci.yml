@@ -1,0 +1,85 @@
+# CI de Salud Plena. Ejecuta en contenedores el mismo flujo que scripts/test.sh.
+# Acciones fijadas por SHA inmutable; escáneres como imágenes fijadas por digest.
+# Un fallo en cualquier job debe bloquear el merge (configurar "required checks" en GitHub).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+
+jobs:
+  secrets:
+    name: Secretos en el historial
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" "$GITLEAKS_IMAGE" git /repo --redact --verbose
+
+  test:
+    name: Compose, pruebas y E2E
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Versiones de Docker
+        run: |
+          docker version
+          docker compose version
+      - name: Pruebas completas (scripts/test.sh)
+        run: bash scripts/test.sh
+      - name: Reportes
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: test-reports
+          path: test-reports/
+          retention-days: 14
+
+  scan:
+    name: Dependencias e imágenes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # --offline-scan: evita el límite de Maven Central; las dependencias Java se cubren al escanear la imagen.
+      - name: Vulnerabilidades en dependencias (npm, pom) y configuración
+        run: |
+          docker run --rm -v "$PWD:/src:ro" -v trivy-cache:/root/.cache "$TRIVY_IMAGE" \
+            fs --offline-scan --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 \
+            --skip-dirs /src/frontend/node_modules --skip-dirs /src/e2e/node_modules /src
+      - name: Construir imágenes de ejecución
+        run: |
+          bash scripts/init-secrets.sh
+          docker compose -p saludplena-ci -f compose.yaml -f compose.test.yaml build backend storefront admin
+      - name: Vulnerabilidades en imágenes (CRITICAL bloquea; HIGH se reporta hasta F10)
+        run: |
+          gateway_image="$(docker compose -p saludplena-ci -f compose.yaml -f compose.test.yaml config --images | grep '^caddy:')"
+          for image in saludplena/backend:local saludplena/storefront:local saludplena/admin:local "$gateway_image"; do
+            echo "::group::$image"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro -v trivy-cache:/root/.cache "$TRIVY_IMAGE" \
+              image --severity CRITICAL --ignore-unfixed --exit-code 1 "$image"
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro -v trivy-cache:/root/.cache "$TRIVY_IMAGE" \
+              image --severity HIGH --ignore-unfixed --exit-code 0 "$image"
+            echo "::endgroup::"
+          done

@@ -1,0 +1,32 @@
+openapi: 3.1.0
+info:
+  title: Salud Plena API
+  description: "API REST de Salud Plena. Errores en application/problem+json (RFC\
+    \ 9457) con code, detail, fieldErrors y traceId. Importes como string decimal\
+    \ en BOB."
+  version: v1
+servers:
+- url: /
+  description: Mismo origen que el sitio
+paths:
+  /api/v1/public/system/health:
+    get:
+      tags:
+      - Sistema
+      summary: Estado de la API
+      description: UP si la API responde y la base de datos es accesible.
+      operationId: health
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SystemHealthResponse"
+components:
+  schemas:
+    SystemHealthResponse:
+      type: object
+      properties:
+        status:
+          type: string

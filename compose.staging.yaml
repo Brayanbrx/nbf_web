@@ -1,0 +1,19 @@
+# STAGING: se aplica SOBRE compose.prod.yaml, con otro nombre de proyecto, dominio, secretos y datos sintéticos.
+#   docker compose -p saludplena-staging -f compose.yaml -f compose.prod.yaml -f compose.staging.yaml ...
+# Nunca apunta a la base de producción (volúmenes propios del proyecto saludplena-staging).
+
+services:
+  gateway:
+    volumes:
+      # Añade X-Robots-Tag: noindex a todo el sitio de staging.
+      - ./infrastructure/caddy/site.d/staging-noindex.caddy:/etc/caddy/site.d/staging-noindex.caddy:ro
+
+  backend:
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 1g }
+
+  storefront:
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512m }

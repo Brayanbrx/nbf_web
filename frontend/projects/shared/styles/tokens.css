@@ -1,0 +1,39 @@
+/*
+ * Tokens de Salud Plena (fuente: docs/DESIGN_SYSTEM.md, colores medidos del logo).
+ * Las marcas sobrescriben las variables --sp-* en su contenedor (BrandThemeService, F5);
+ * Tailwind lee siempre las variables, por eso el tema cambia sin recompilar.
+ */
+:root {
+  --sp-color-primary: #0053a6;
+  --sp-color-primary-strong: #003e80;
+  --sp-color-primary-soft: #eaf1fa;
+  --sp-color-secondary: #27a22c; /* acento: 3,34:1, no usar en texto normal */
+  --sp-color-secondary-strong: #1b7f20; /* verde para texto pequeño: 5,12:1 */
+  --sp-color-secondary-soft: #e8f4e8;
+  --sp-color-text: #1a2433;
+  --sp-color-text-muted: #4b5563;
+  --sp-color-surface: #ffffff;
+  --sp-color-surface-alt: #f6f8f7;
+  --sp-color-danger: #b42318;
+  --sp-color-warning: #b54708;
+  --sp-radius: 0.75rem;
+  /* Tipografía definitiva en F5.01; mientras tanto, fuentes del sistema (sin CDN externo). */
+  --sp-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@theme inline {
+  --color-primary: var(--sp-color-primary);
+  --color-primary-strong: var(--sp-color-primary-strong);
+  --color-primary-soft: var(--sp-color-primary-soft);
+  --color-secondary: var(--sp-color-secondary);
+  --color-secondary-strong: var(--sp-color-secondary-strong);
+  --color-secondary-soft: var(--sp-color-secondary-soft);
+  --color-ink: var(--sp-color-text);
+  --color-ink-muted: var(--sp-color-text-muted);
+  --color-surface: var(--sp-color-surface);
+  --color-surface-alt: var(--sp-color-surface-alt);
+  --color-danger: var(--sp-color-danger);
+  --color-warning: var(--sp-color-warning);
+  --radius-brand: var(--sp-radius);
+  --font-sans: var(--sp-font-sans);
+}

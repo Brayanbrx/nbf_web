@@ -9,7 +9,7 @@ Estado global del proyecto. Documento maestro: [Plan Salud Plena v4.0](Plan%20Sa
 | Fase | Entrega | Estado | Detalle |
 | --- | --- | --- | --- |
 | F0 | Decisiones, contenido y alcance confirmado | `IN_PROGRESS` | [F00.md](docs/phases/F00.md) |
-| F1 | Entorno Docker reproducible, stack, SMTP local y CI (v0.1.0) | `TODO` | [F01.md](docs/phases/F01.md) |
+| F1 | Entorno Docker reproducible, stack, SMTP local y CI (v0.1.0) | `IN_PROGRESS` (pruebas OK; pendiente CI en GitHub y visto bueno) | [F01.md](docs/phases/F01.md) |
 | F2 | Autenticación administrativa, RBAC y cuentas de cliente (v0.2.0) | `TODO` | — |
 | F3 | Catálogos base y pipeline de imágenes (v0.3.0) | `TODO` | — |
 | F4 | CRUD de productos y catálogo SSR (v0.4.0) | `TODO` | — |
@@ -34,7 +34,7 @@ Estado global del proyecto. Documento maestro: [Plan Salud Plena v4.0](Plan%20Sa
 
 ## Para iniciar F1
 
-Gate aprobado (D-01, D-51, D-54). **F1 empieza cuando el responsable avise que subió el repositorio a GitHub.** Las subidas a GitHub las hace siempre el responsable; Claude no hace `push`. Ver [registro de decisiones](docs/phases/F00.md#registro-de-decisiones).
+Gate aprobado (D-01, D-51, D-54). F1 iniciada el 2026-12-17, tras la subida del responsable. Las subidas a GitHub las hace siempre el responsable; Claude no hace `push`. Ver [registro de decisiones](docs/phases/F00.md#registro-de-decisiones).
 
 ## Documentos
 

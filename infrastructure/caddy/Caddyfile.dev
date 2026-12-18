@@ -1,0 +1,54 @@
+# Gateway de DESARROLLO: mismo origen para tienda, panel, API y medios.
+# HTTPS local con la CA interna de Caddy (para probar cookies Secure/CSRF desde F2).
+{
+	admin localhost:2019
+	local_certs
+	skip_install_trust
+}
+
+(proxy_headers) {
+	# El request ID lo genera el gateway; el valor que envíe el cliente se descarta.
+	header_up X-Request-Id {http.request.uuid}
+}
+
+https://localhost {
+	encode zstd gzip
+
+	handle /api/* {
+		reverse_proxy backend:8080 {
+			import proxy_headers
+		}
+	}
+
+	handle /admin/* {
+		reverse_proxy admin:4201 {
+			import proxy_headers
+		}
+	}
+	redir /admin /admin/ 308
+
+	# Interfaz del capturador SMTP (solo desarrollo).
+	handle /mailpit/* {
+		reverse_proxy mailpit:8025
+	}
+
+	handle_path /media/* {
+		root * /srv/media/public
+		file_server
+	}
+
+	handle {
+		reverse_proxy storefront:4200 {
+			import proxy_headers
+		}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
+
+http://localhost {
+	redir https://localhost:{$GATEWAY_HTTPS_PORT:8443}{uri} 308
+}

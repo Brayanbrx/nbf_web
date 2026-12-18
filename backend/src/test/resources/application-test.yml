@@ -1,0 +1,12 @@
+# Pruebas de integración: base PostgreSQL real y desechable; aquí sí se migra.
+saludplena:
+  flyway:
+    mode: migrate
+
+springdoc:
+  api-docs:
+    enabled: true
+
+spring:
+  config:
+    import: ""

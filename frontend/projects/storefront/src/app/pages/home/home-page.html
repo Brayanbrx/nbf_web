@@ -1,0 +1,38 @@
+<main class="min-h-dvh flex flex-col items-center justify-center gap-8 px-6 py-16 text-center">
+  <picture>
+    <source srcset="brand/logo-salud-plena.webp" type="image/webp" />
+    <img
+      src="brand/logo-salud-plena.png"
+      alt="Salud Plena Bolivia"
+      width="240"
+      height="182"
+      fetchpriority="high"
+      class="h-auto w-48 sm:w-60"
+    />
+  </picture>
+
+  <div class="max-w-xl space-y-3">
+    <h1 class="text-3xl font-semibold tracking-tight text-primary sm:text-4xl">Estamos preparando la tienda</h1>
+    <p class="text-lg text-ink-muted">
+      Muy pronto vas a encontrar aquí nuestras marcas de suplementos y bienestar, con compra directa por
+      WhatsApp.
+    </p>
+  </div>
+
+  <p
+    class="inline-flex items-center gap-2 rounded-full bg-surface-alt px-4 py-2 text-sm text-ink-muted"
+    role="status"
+    aria-live="polite"
+    data-testid="api-status"
+    [attr.data-state]="apiState()"
+  >
+    <span
+      class="size-2.5 rounded-full"
+      [class.bg-secondary]="apiState() === 'up'"
+      [class.bg-danger]="apiState() === 'down'"
+      [class.bg-ink-muted]="apiState() === 'checking'"
+      aria-hidden="true"
+    ></span>
+    Estado del sistema: <strong class="font-medium text-ink">{{ apiLabel() }}</strong>
+  </p>
+</main>

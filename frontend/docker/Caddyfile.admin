@@ -1,0 +1,23 @@
+# Sirve el panel compilado (CSR) en /admin/ con fallback de SPA. Sin TLS: lo termina el gateway.
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	respond /healthz 200
+
+	root * /srv
+
+	@index path /admin/ /admin/index.html
+	header @index Cache-Control "no-cache"
+
+	@hashed path_regexp hashed ^/admin/.+-[A-Z0-9]{8}\.(js|css)$
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+
+	header X-Robots-Tag "noindex, nofollow"
+
+	try_files {path} /admin/index.html
+	file_server
+}

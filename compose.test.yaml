@@ -1,0 +1,116 @@
+# PRUEBAS: base desechable en memoria (tmpfs) e imágenes de ejecución reales (las mismas de producción).
+# Lo orquesta scripts/test: docker compose -p saludplena-test -f compose.yaml -f compose.test.yaml ...
+# Nunca comparte volúmenes ni datos con desarrollo o producción.
+
+services:
+  db:
+    volumes: !override
+      - ./infrastructure/db/init:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/postgresql:size=512m
+
+  gateway:
+    environment:
+      SITE_DOMAIN: "http://gateway, http://localhost"
+    volumes:
+      - ./infrastructure/caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+
+  storefront:
+    environment:
+      NG_ALLOWED_HOSTS: "gateway,localhost"
+
+  # Pruebas del backend (unitarias + integración con PostgreSQL real). Sin acceso al socket de Docker:
+  # usa la base `db` de este proyecto mediante TEST_DB_URL. Trabaja sobre una copia en un directorio
+  # temporal nuevo para no tocar la carpeta target/ del entorno de desarrollo.
+  backend-tests:
+    profiles: [test]
+    build:
+      context: ./backend
+      target: dev
+    image: saludplena/backend-dev:local
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+        export TEST_DB_PASSWORD="$$(cat /run/secrets/db_migrator_password)"
+        work="$$(mktemp -d)"
+        tar -C /src --exclude=./target -cf - . | tar -C "$$work" -xf -
+        cd "$$work"
+        status=0
+        sh ./mvnw -B -ntp verify || status=$$?
+        mkdir -p /reports/backend
+        cp -r target/surefire-reports target/failsafe-reports /reports/backend/ 2>/dev/null || true
+        cp target/openapi/openapi.yaml /reports/backend/openapi.yaml 2>/dev/null || true
+        exit $$status
+    environment:
+      TEST_DB_URL: jdbc:postgresql://db:5432/saludplena
+      TEST_DB_USER: saludplena_migrator
+    secrets: [db_migrator_password]
+    volumes:
+      - ./backend:/src:ro
+      - maven_cache:/root/.m2
+      - ./test-reports:/reports
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [data, tests]
+
+  # Pruebas unitarias y build de producción del frontend sobre una copia limpia (npm ci).
+  frontend-tests:
+    profiles: [test]
+    build:
+      context: ./frontend
+      target: dev
+    image: saludplena/frontend-dev:local
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        work="$$(mktemp -d)"
+        tar -C /src --exclude=./node_modules --exclude=./dist --exclude=./.angular -cf - . | tar -C "$$work" -xf -
+        cd "$$work"
+        npm ci --no-audit
+        npm test
+        npx ng build storefront
+        npx ng build admin
+    volumes:
+      - ./frontend:/src:ro
+      - npm_cache:/root/.npm
+    networks: [tests]
+
+  # Pruebas E2E con Playwright contra el gateway de este proyecto (stack completo levantado).
+  e2e:
+    profiles: [test]
+    image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+        work="$$(mktemp -d)"
+        tar -C /src --exclude=./node_modules -cf - . | tar -C "$$work" -xf -
+        cd "$$work"
+        npm ci --no-audit
+        status=0
+        npx playwright test || status=$$?
+        mkdir -p /reports/e2e
+        cp -r playwright-report test-results /reports/e2e/ 2>/dev/null || true
+        exit $$status
+    environment:
+      BASE_URL: http://gateway
+      CI: "true"
+    volumes:
+      - ./e2e:/src:ro
+      - npm_cache:/root/.npm
+      - ./test-reports:/reports
+    depends_on:
+      gateway:
+        condition: service_healthy
+    networks: [app, tests]
+
+networks:
+  # tests: salida a internet para descargar dependencias de compilación.
+  tests: {}
+
+volumes:
+  maven_cache: {}
+  npm_cache: {}

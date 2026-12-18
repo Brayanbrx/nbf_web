@@ -1,0 +1,16 @@
+# Job `migration`: misma imagen y misma versión de Flyway que el backend, sin servidor web.
+# Conecta con el usuario DDL (saludplena_migrator), aplica las migraciones pendientes y termina.
+spring:
+  main:
+    web-application-type: none
+  datasource:
+    username: ${DB_USER:saludplena_migrator}
+    password: ${db_migrator_password:}
+    hikari:
+      maximum-pool-size: 2
+  flyway:
+    clean-disabled: true
+
+saludplena:
+  flyway:
+    mode: migrate

@@ -11,7 +11,7 @@ El host de desarrollo es Windows 11 con Docker Desktop (Engine 29.6.1, Compose v
 - Toda herramienta de build, test y ejecución corre en contenedores: `compose.yaml` (base), `compose.dev.yaml`, `compose.test.yaml`, `compose.staging.yaml`, `compose.prod.yaml`, cada uno con su nombre de proyecto (`saludplena-dev`, `-test`, …) y sus volúmenes.
 - Redes `edge`, `app` y `data` (interna). Solo `gateway` publica puertos. Adminer y el capturador SMTP solo en `127.0.0.1` y en perfiles dev/tools.
 - PostgreSQL 18 con volumen montado en `/var/lib/postgresql` (estructura nueva de la imagen oficial 18).
-- Migraciones en un job `migration` con usuario DDL; el backend usa un usuario DML y `ddl-auto=validate`.
+- Migraciones en un job `migration` con usuario DDL; el backend usa un usuario DML y `ddl-auto=validate`. (F1: el job usa la imagen del backend con el perfil `migrate`, no la imagen oficial de Flyway; ver TECH_STACK.md.)
 - Scripts `scripts/dev-up`, `test`, `deploy`, `backup`, `restore` con equivalente PowerShell para Windows.
 
 ## Consecuencias

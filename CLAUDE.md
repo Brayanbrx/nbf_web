@@ -1,21 +1,34 @@
 # Salud Plena Bolivia — instrucciones para Claude Code
 
-> Versión preliminar creada en F0. F1.01 la completa con comandos de build/test y la sincroniza con `AGENTS.md`.
+Mismas reglas que [AGENTS.md](AGENTS.md) (Codex). Si cambias una, cambia la otra.
 
 ## Al empezar cada sesión
 
-1. Leer [PLANS.md](PLANS.md) para conocer la fase actual y el estado de las tareas.
-2. Leer el archivo de la fase en `docs/phases/` y, si hace falta, la sección correspondiente del [Plan v4.0](Plan%20Salud%20Plena%20v4.0.md).
-3. No rehacer fases cerradas ni avanzar a tareas de fases futuras.
+1. Leer [PLANS.md](PLANS.md): fase actual y estado de las tareas.
+2. Leer el archivo de la fase en `docs/phases/` y, si hace falta, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/TECH_STACK.md](docs/TECH_STACK.md), [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md) y la Skill pertinente en `.claude/skills/`.
+3. Revisar `git status` y el estado de Compose. No rehacer fases cerradas ni adelantar tareas de fases futuras.
+
+## Comandos
+
+| Acción | Comando |
+| --- | --- |
+| Levantar desarrollo | `./scripts/dev-up.sh` (PowerShell: `.\scripts\dev-up.ps1`) |
+| Parar (conserva datos) | `./scripts/dev-down.sh` |
+| Pruebas completas | `./scripts/test.sh` |
+| Compose dev | `docker compose -p saludplena-dev -f compose.yaml -f compose.dev.yaml <cmd>` |
+| Logs | `docker compose -p saludplena-dev -f compose.yaml -f compose.dev.yaml logs -f backend` |
 
 ## Reglas
 
-- Trabajar por fases. Una fase no se cierra sin pruebas ejecutadas, documentación actualizada y aprobación del responsable.
-- **No usar Node, Java ni PostgreSQL del host** (son versiones incompatibles). Todo build, test y ejecución va en Docker Compose.
+- **No usar Node, Java ni PostgreSQL del host** (versiones incompatibles). Todo build, test y ejecución va en Docker.
+- **Nunca subir a GitHub:** no `git push`, no remotos, no PR ni releases. Las subidas las hace el responsable. Commit o tag solo cuando el responsable lo autorice.
+- Trabajar por fases; una fase no se cierra sin pruebas ejecutadas, documentación actualizada y aprobación.
 - No cambiar alcance, versiones ni dependencias sin aprobación; si una decisión aprobada cambia, escribir una ADR en `docs/adr/` y esperar.
 - No declarar pruebas exitosas que no se ejecutaron. Registrar evidencia real en el archivo de la fase.
-- No commitear secretos (`.env`, `secrets/`). Commit o tag solo cuando el responsable lo autorice.
-- **Nunca subir a GitHub:** no ejecutar `git push`, no añadir remotos, no crear PR ni releases. Las subidas las hace el responsable.
+- Nunca `docker compose down -v` ni `docker system prune --volumes` sobre entornos con datos.
+- Secretos solo en `secrets/` (ignorada) o en el servidor; nunca en código, `.env.example`, imágenes ni logs.
+- Migraciones Flyway: nunca editar una ya aplicada; crear una nueva.
 - Interfaz en español de Bolivia (`es-BO`); nombres técnicos (clases, tablas, endpoints) en inglés.
 - Dinero: `NUMERIC(12,2)` / `BigDecimal`, string decimal en la API, nunca `double`/`float`.
-- Colores institucionales: ver [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md). El verde del logo `#27A22C` no se usa en texto normal.
+- Colores institucionales en [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md); el verde del logo `#27A22C` no se usa en texto normal.
+- Las reglas del proyecto prevalecen sobre sugerencias genéricas de Skills de terceros.

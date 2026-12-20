@@ -57,6 +57,12 @@ class Product {
     @CollectionTable(name = "product_images", joinColumns = @JoinColumn(name = "product_id"))
     @OrderColumn(name = "sort_order")
     private List<ProductImage> images = new ArrayList<>();
+    /** Frase que acompaña al nombre en la ficha. */
+    private String summary;
+    @ElementCollection
+    @CollectionTable(name = "product_sections", joinColumns = @JoinColumn(name = "product_id"))
+    @OrderColumn(name = "sort_order")
+    private List<ProductSection> sections = new ArrayList<>();
     @ElementCollection
     @CollectionTable(name = "product_wellness_goals", joinColumns = @JoinColumn(name = "product_id"))
     @Column(name = "wellness_goal_id")
@@ -113,6 +119,13 @@ class Product {
             goalIds.clear();
             goalIds.addAll(content.goalIds());
         }
+        touch();
+    }
+
+    void editPage(String newSummary, List<ProductSection> newSections) {
+        this.summary = newSummary;
+        sections.clear();
+        sections.addAll(newSections);
         touch();
     }
 
@@ -202,6 +215,14 @@ class Product {
 
     List<ProductImage> images() {
         return List.copyOf(images);
+    }
+
+    String summary() {
+        return summary;
+    }
+
+    List<ProductSection> sections() {
+        return List.copyOf(sections);
     }
 
     Set<UUID> goalIds() {

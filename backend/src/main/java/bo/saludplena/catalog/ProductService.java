@@ -9,6 +9,7 @@ import bo.saludplena.catalog.ProductSearchRepository.Sort;
 import bo.saludplena.media.MediaPurpose;
 import bo.saludplena.media.MediaService;
 import bo.saludplena.security.CurrentPrincipal;
+import bo.saludplena.shared.YoutubeLink;
 import bo.saludplena.shared.slug.SlugRedirects;
 import bo.saludplena.shared.web.ApiException;
 import bo.saludplena.shared.web.PageResponse;
@@ -152,6 +153,71 @@ class ProductService {
         }
         product.edit(content);
         return saved(product, "product.updated", changes);
+    }
+
+    @Transactional
+    public ProductViews.Detail updatePage(UUID id, String summary, List<ProductSection> input, int version) {
+        Product product = find(id, version);
+        List<ProductSection> sections = new ArrayList<>();
+        ProductSection questions = null;
+        for (int i = 0; i < input.size(); i++) {
+            ProductSection section = cleanSection(input.get(i), "sections[" + i + "].");
+            if (section.type() != ProductSection.Type.FAQ) {
+                sections.add(section);
+            } else if (questions == null) {
+                questions = section;
+            } else {
+                throw ApiException.invalidField("sections[" + i + "].type", "Reúne las preguntas en una sola sección.");
+            }
+        }
+        if (questions != null) {
+            sections.add(questions);
+        }
+        product.editPage(blankToNull(summary), sections);
+        return saved(product, "product.page_updated",
+                Map.of("sections", sections.stream().map(s -> s.type().name()).toList()));
+    }
+
+    /** Guarda solo lo que usa cada tipo: un dato que no se ve no debe quedar escondido. */
+    private ProductSection cleanSection(ProductSection s, String field) {
+        ProductSection.Type type = s.type();
+        boolean video = type == ProductSection.Type.VIDEO;
+        boolean story = type == ProductSection.Type.STORY;
+        boolean faq = type == ProductSection.Type.FAQ;
+        if (!faq) {
+            require(s.title(), field + "title");
+        }
+        if (story) {
+            require(s.body(), field + "body");
+        }
+        if (type.isList() && s.items().isEmpty()) {
+            throw ApiException.invalidField(field + "items", "Añade al menos un elemento.");
+        }
+        String videoUrl = null;
+        if (video) {
+            require(s.videoUrl(), field + "videoUrl");
+            videoUrl = YoutubeLink.canonical(s.videoUrl()).orElseThrow(() -> ApiException.invalidField(
+                    field + "videoUrl", "Pega el enlace de un video de YouTube, no el de un canal o una lista."));
+        }
+        UUID image = story || video ? s.imageId() : null;
+        media.requirePurpose(image, MediaPurpose.PRODUCT, field + "desktopImageId");
+        // La carátula del video es decorativa: el botón ya dice qué se reproduce.
+        if (story && image != null) {
+            require(s.imageAlt(), field + "imageAlt");
+        }
+        List<ProductSection.Item> items = type.isList()
+                ? s.items().stream().map(i -> new ProductSection.Item(i.question().strip(), i.answer().strip())).toList()
+                : List.of();
+        return new ProductSection(type, blankToNull(s.title()), faq ? null : blankToNull(s.body()),
+                type == ProductSection.Type.CONTACT ? blankToNull(s.buttonLabel()) : null, image,
+                story && image != null ? s.imageAlt().strip() : null, story && image != null && s.imageRight(), items,
+                videoUrl, s.background(), s.enabled());
+    }
+
+    private static void require(String value, String field) {
+        if (value == null || value.isBlank()) {
+            throw ApiException.invalidField(field, "Completa este campo.");
+        }
     }
 
     @Transactional

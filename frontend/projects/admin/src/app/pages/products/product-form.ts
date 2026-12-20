@@ -107,7 +107,8 @@ import { ProductStore } from './product-store';
               </p>
               <sps-text-area
                 label="Descripción"
-                [rows]="5"
+                hint="La primera línea sale destacada. Deja una línea en blanco entre párrafos y empieza con «- » cada punto de una lista."
+                [rows]="8"
                 [optional]="true"
                 [control]="form.controls.description"
               />

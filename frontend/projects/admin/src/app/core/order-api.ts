@@ -28,6 +28,9 @@ export const ORDER_STATUS: Record<OrderStatus, string> = {
   REFUNDED: 'Devuelto',
 };
 
+/** `BANK`: por QR o transferencia, comprobado en el banco. */
+export type PaymentMethod = 'BANK' | 'CASH';
+
 export interface OrderSummary {
   id: string;
   reference: string;
@@ -126,6 +129,7 @@ export interface Order {
   payments:
     | {
         kind: 'PAYMENT' | 'REFUND';
+        method: PaymentMethod;
         amount: string;
         bankReference: string | null;
         note: string | null;
@@ -160,6 +164,9 @@ export interface OrderRules {
   maxProducts: number;
   nameRequired: boolean;
   phoneRequired: boolean;
+  cashEnabled: boolean;
+  /** Condiciones del efectivo que lee el cliente. */
+  cashNote: string | null;
 }
 
 export interface OrderSettings {

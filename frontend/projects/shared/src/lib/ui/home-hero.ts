@@ -1,8 +1,8 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Picture, formatBs } from 'shared';
-import { ProductCard } from '../../catalog/catalog-api';
-import { Site } from '../../core/site';
+import { Picture } from './picture';
+import { formatBs } from '../money';
+import { LandingProduct, LandingSection } from '../brand-sections';
 
 /**
  * El círculo partido del logo abraza un producto destacado. Al abrir la página, los dos arcos giran hasta
@@ -13,25 +13,33 @@ import { Site } from '../../core/site';
   imports: [Picture, RouterLink],
   host: { class: 'block' },
   template: `
-    <div class="wrap grid items-center gap-8 py-10 sm:py-14 lg:grid-cols-[1.15fr_1fr] lg:py-16">
+    <div
+      class="wrap grid grid-cols-[minmax(0,1fr)] items-center gap-8 py-10 @[40rem]:py-14 @[64rem]:grid-cols-[1.15fr_1fr] @[64rem]:py-16"
+    >
       <div>
-        <h1 class="text-display font-extrabold text-balance text-primary">
-          {{ texts().heroTitle }}
+        <h1
+          class="text-display text-[clamp(2.5rem,1.35rem+5.1cqi,5rem)] font-extrabold text-balance text-primary"
+        >
+          {{ block().title }}
         </h1>
-        <p class="mt-6 max-w-lg text-lg text-ink-muted sm:text-xl">
-          {{ texts().heroText }}
+        <p class="mt-6 max-w-lg text-lg text-ink-muted @[40rem]:text-xl">
+          {{ block().body }}
         </p>
         <p class="mt-8 flex flex-wrap gap-3">
-          <a routerLink="/productos" class="btn btn-primary sm:px-7 sm:py-3 sm:text-lg"
-            >Ver productos</a
+          <a
+            [routerLink]="preview() ? null : '/productos'"
+            class="btn btn-primary @[40rem]:px-7 @[40rem]:py-3 @[40rem]:text-lg"
+            >{{ block().buttonLabel || 'Ver productos' }}</a
           >
-          <a routerLink="/como-comprar" class="btn btn-secondary sm:px-7 sm:py-3 sm:text-lg"
+          <a
+            [routerLink]="preview() ? null : '/como-comprar'"
+            class="btn btn-secondary @[40rem]:px-7 @[40rem]:py-3 @[40rem]:text-lg"
             >Cómo comprar</a
           >
         </p>
       </div>
 
-      <div class="relative mx-auto w-full max-w-[21rem] sm:max-w-[28rem] lg:max-w-none">
+      <div class="relative mx-auto w-full max-w-[21rem] @[40rem]:max-w-[28rem] @[64rem]:max-w-none">
         <div class="relative aspect-square">
           @if (product()?.image; as image) {
             <div class="absolute inset-[11%] rounded-full bg-primary-soft">
@@ -46,7 +54,7 @@ import { Site } from '../../core/site';
             </div>
           } @else {
             <img
-              src="brand/isotipo.svg"
+              src="/brand/isotipo.svg"
               alt=""
               width="516"
               height="516"
@@ -69,9 +77,9 @@ import { Site } from '../../core/site';
           }
         </div>
         @if (product(); as product) {
-          <p class="-mt-4 text-center sm:-mt-6">
+          <p class="-mt-4 text-center @[40rem]:-mt-6">
             <a
-              [routerLink]="['/productos', product.slug]"
+              [routerLink]="preview() ? null : ['/productos', product.slug]"
               class="inline-flex min-h-11 flex-wrap items-center justify-center gap-x-3 after:absolute after:inset-0 hover:underline"
             >
               <span class="font-semibold">{{ product.name }}</span>
@@ -84,7 +92,8 @@ import { Site } from '../../core/site';
   `,
 })
 export class HomeHero {
-  protected readonly texts = inject(Site).texts;
-  readonly product = input.required<ProductCard | null>();
+  readonly block = input.required<LandingSection>();
+  readonly preview = input(false);
+  readonly product = input.required<LandingProduct | null>();
   protected readonly bs = formatBs;
 }

@@ -121,3 +121,8 @@
     }
   }
 }
+
+/* La barra de compra queda fija abajo: al llegar a un enlace con el teclado, que no lo tape. */
+html:has(.quick-buy) {
+  scroll-padding-bottom: 6rem;
+}

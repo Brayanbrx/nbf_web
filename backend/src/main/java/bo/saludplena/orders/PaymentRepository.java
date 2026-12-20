@@ -8,7 +8,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
-/** Abonos y devoluciones que alguien comprobó en el banco. Solo se agregan filas. */
+/** Abonos y devoluciones que alguien comprobó en el banco o recibió en efectivo. Solo se agregan filas. */
 @Repository
 class PaymentRepository {
 
@@ -17,7 +17,13 @@ class PaymentRepository {
         REFUND
     }
 
-    record Movement(Kind kind, BigDecimal amount, String bankReference, String note, String recordedBy,
+    enum Method {
+        /** QR o transferencia: se comprueba en el banco. */
+        BANK,
+        CASH
+    }
+
+    record Movement(Kind kind, Method method, BigDecimal amount, String bankReference, String note, String recordedBy,
             Instant recordedAt) {
     }
 
@@ -27,12 +33,14 @@ class PaymentRepository {
         this.jdbc = jdbc;
     }
 
-    void insert(UUID orderId, Kind kind, BigDecimal amount, String bankReference, String note, UUID recordedBy) {
+    void insert(UUID orderId, Kind kind, Method method, BigDecimal amount, String bankReference, String note,
+            UUID recordedBy) {
         jdbc.sql("""
-                INSERT INTO payments (id, order_id, kind, amount, bank_reference, note, recorded_by)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO payments (id, order_id, kind, method, amount, bank_reference, note, recorded_by)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 """)
-                .params(UUID.randomUUID(), orderId, kind.name(), amount, bankReference, note, recordedBy)
+                .params(UUID.randomUUID(), orderId, kind.name(), method.name(), amount, bankReference, note,
+                        recordedBy)
                 .update();
     }
 
@@ -42,7 +50,8 @@ class PaymentRepository {
                 WHERE p.order_id = ? ORDER BY p.recorded_at
                 """)
                 .param(orderId)
-                .query((rs, row) -> new Movement(Kind.valueOf(rs.getString("kind")), rs.getBigDecimal("amount"),
+                .query((rs, row) -> new Movement(Kind.valueOf(rs.getString("kind")),
+                        Method.valueOf(rs.getString("method")), rs.getBigDecimal("amount"),
                         rs.getString("bank_reference"), rs.getString("note"), rs.getString("username"),
                         rs.getObject("recorded_at", OffsetDateTime.class).toInstant()))
                 .list();

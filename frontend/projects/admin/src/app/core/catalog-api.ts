@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { BrandFont, BrandRadius, MediaImage } from 'shared';
+import { BrandFont, BrandRadius, MediaImage, SectionBackground, SectionType } from 'shared';
 import { ADMIN } from './api';
 
 /** Imágenes públicas. El QR de cobro se sube aparte, desde los ajustes de pedidos. */
@@ -50,7 +50,7 @@ export const MEDIA_PURPOSES: { value: MediaPurpose; label: string; hint: string 
 
 export type BrandStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type Currency = 'BOB' | 'USD';
-export type SectionType = 'HERO' | 'STORY' | 'FEATURED' | 'FAQ';
+export type { SectionType } from 'shared';
 
 export const BRAND_STATUS: Record<BrandStatus, string> = {
   DRAFT: 'Borrador',
@@ -96,16 +96,21 @@ export interface Faq {
   answer: string;
 }
 
-export interface BrandSection {
+/** Sección de la página de una marca o de un producto: cada una usa solo parte de los campos. */
+export interface PageSection {
   type: SectionType;
   title: string | null;
   body: string | null;
   buttonLabel: string | null;
   imageAlt: string | null;
   desktopImage: MediaAsset | null;
-  mobileImage: MediaAsset | null;
+  mobileImage?: MediaAsset | null;
   items: Faq[];
   enabled: boolean;
+  videoUrl: string | null;
+  productSlug?: string | null;
+  background?: SectionBackground | null;
+  imageRight?: boolean;
 }
 
 export interface Brand {
@@ -121,7 +126,7 @@ export interface Brand {
   exchangeRate: string;
   exchangeRateUpdatedAt: string;
   theme: BrandTheme;
-  sections: BrandSection[];
+  sections: PageSection[];
   version: number;
 }
 

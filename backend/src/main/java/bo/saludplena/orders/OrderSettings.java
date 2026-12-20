@@ -24,6 +24,8 @@ class OrderSettings {
      * @param quoteHours   cotización sin aceptar
      * @param paymentHours tiempo para pagar después de aceptar
      * @param accessDays   vigencia del enlace privado
+     * @param cashEnabled  el cliente puede pagar en efectivo
+     * @param cashNote     condiciones del efectivo que lee el cliente; puede ser {@code null}
      */
     @Embeddable
     record Values(
@@ -34,7 +36,9 @@ class OrderSettings {
             @Column(name = "max_quantity") int maxQuantity,
             @Column(name = "max_products") int maxProducts,
             @Column(name = "name_required") boolean nameRequired,
-            @Column(name = "phone_required") boolean phoneRequired) {
+            @Column(name = "phone_required") boolean phoneRequired,
+            @Column(name = "cash_enabled") boolean cashEnabled,
+            @Column(name = "cash_note") String cashNote) {
     }
 
     @Id

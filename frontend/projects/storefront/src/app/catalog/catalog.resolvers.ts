@@ -1,3 +1,4 @@
+import { BRAND_PRODUCTS, LandingProduct, landingSections } from 'shared';
 import { RESPONSE_INIT, inject } from '@angular/core';
 import { ActivatedRouteSnapshot, RedirectCommand, ResolveFn, Router } from '@angular/router';
 import {
@@ -18,10 +19,14 @@ export interface CatalogData {
 
 export type ProductData = { product: ProductDetail | null };
 export type BundleData = { bundle: Bundle | null };
-export type BrandData = { brand: BrandDetail | null; products: ProductCard[]; bundles: Bundle[] };
-
-/** Cuántos productos se enseñan cuando la marca todavía no eligió destacados. */
-const BRAND_PRODUCTS = 8;
+export type BrandData = {
+  brand: BrandDetail | null;
+  products: ProductCard[];
+  bundles: Bundle[];
+  newest: ProductCard[];
+  /** Los elegidos en «Producto protagonista», por la dirección guardada. Falta el que no está publicado. */
+  spotlights?: Record<string, LandingProduct>;
+};
 
 /** `null` cuando la API no responde. */
 export const catalogResolver: ResolveFn<CatalogData | null> = async (route) => {
@@ -73,18 +78,52 @@ export const brandResolver: ResolveFn<BrandData | null> = async (route) => {
   try {
     const brand = await api.brand(slug);
     if (!brand) {
-      return { brand, products: [], bundles: [] };
+      return { brand, products: [], bundles: [], newest: [] };
     }
     if (brand.slug !== slug) {
       return toCurrent(brand.slug);
     }
-    const [featured, bundles] = await Promise.all([api.featured(slug), api.bundles(slug)]);
-    const products = featured.length ? featured : await api.newest(BRAND_PRODUCTS, slug);
-    return { brand, products, bundles };
+    const sections = landingSections(brand);
+    const types = new Set(sections.map((section) => section.type));
+    const chosen = sections.flatMap(({ type, productSlug }) =>
+      type === 'SPOTLIGHT' && productSlug ? [productSlug] : [],
+    );
+    const showProducts =
+      types.has('FEATURED') || sections.some((s) => s.type === 'SPOTLIGHT' && !s.productSlug);
+    const [featured, bundles, latest, spotlights] = await Promise.all([
+      showProducts ? api.featured(slug) : [],
+      types.has('BUNDLES') ? api.bundles(slug) : [],
+      types.has('NEWEST') ? api.newest(BRAND_PRODUCTS, slug) : null,
+      spotlightProducts(api, chosen),
+    ]);
+    const products =
+      !showProducts || featured.length
+        ? featured
+        : (latest ?? (await api.newest(BRAND_PRODUCTS, slug)));
+    return { brand, products, bundles, newest: latest ?? [], spotlights };
   } catch {
     return null;
   }
 };
+
+/** Cada producto se pide por su dirección: puede no estar entre los destacados ni los más nuevos. */
+export async function spotlightProducts(
+  api: CatalogApi,
+  slugs: string[],
+): Promise<Record<string, LandingProduct>> {
+  const found: Record<string, LandingProduct> = Object.create(null);
+  await Promise.all(
+    [...new Set(slugs)].map(async (chosen) => {
+      const product = await api.product(chosen);
+      if (product) {
+        const { name, slug, price, netContent, images } = product;
+        const image = images[0]?.image ?? null;
+        found[chosen] = { name, slug, price, netContent, image, imageAlt: images[0]?.alt ?? '' };
+      }
+    }),
+  );
+  return found;
+}
 
 /** Marca con la que se viste cada página: `data.brandOf` de su ruta. */
 export const brandOfCatalog = (route: ActivatedRouteSnapshot) => {

@@ -1,0 +1,137 @@
+@let s = block();
+@let hero = s.type === 'HERO';
+@let contactBlock = s.type === 'CONTACT';
+@let spotlight = s.type === 'SPOTLIGHT';
+@let videoBlock = s.type === 'VIDEO';
+@let action = hero || s.type === 'BANNER';
+@let picture = videoBlock ? null : photo();
+<section
+  [attr.data-kind]="s.type"
+  [attr.data-background]="s.background"
+  [class.solid]="s.background ? s.background === 'BRAND' : hero || contactBlock"
+>
+  <div
+    class="inner"
+    [class.split]="picture || (spotlight && product()?.image)"
+    [class.flip]="s.imageRight"
+    [class.with-text]="videoBlock && (s.body || video()?.vertical)"
+  >
+    @if (picture; as image) {
+      <sps-picture
+        class="art"
+        [image]="image"
+        [narrow]="mobile() ? null : (s.mobileImage ?? null)"
+        [alt]="s.imageAlt ?? ''"
+        [eager]="first()"
+        sizes="(min-width: 48rem) 50vw, 100vw"
+        imageClass="h-auto w-full"
+      />
+    } @else if (spotlight && product()?.image; as image) {
+      <sps-picture
+        class="art product"
+        [image]="image"
+        [alt]="product()!.imageAlt"
+        [eager]="first()"
+        sizes="(min-width: 48rem) 32rem, 90vw"
+        imageClass="w-full aspect-square object-contain"
+      />
+    }
+    <div class="copy">
+      @if (hero && !preview()) {
+        <h1>{{ heading() }}</h1>
+      } @else {
+        <h2 [class.display]="hero">{{ heading() }}</h2>
+      }
+      @if (s.body) {
+        <p class="intro">{{ s.body }}</p>
+      }
+      @if (action) {
+        <a class="action" [attr.href]="catalog()">{{ s.buttonLabel || 'Ver productos' }}</a>
+      } @else if (contactBlock) {
+        <a
+          class="action"
+          [attr.href]="preview() ? null : contact() || '/contacto'"
+          rel="noopener"
+          >{{ contact() ? s.buttonLabel || 'Consultar por WhatsApp' : 'Ver contacto' }}</a
+        >
+      } @else if (spotlight) {
+        @if (s.items.length) {
+          <dl class="facts">
+            @for (item of s.items; track $index) {
+              <div>
+                <dt>{{ item.question }}</dt>
+                <dd>{{ item.answer }}</dd>
+              </div>
+            }
+          </dl>
+        }
+        @if (product(); as p) {
+          <div class="buy">
+            <p>
+              @if (s.title) {
+                <span class="name">{{ p.name }}</span>
+              }
+              <span class="price">{{ bs(p.price) }}</span>
+            </p>
+            <a class="action" [attr.href]="preview() ? null : '/productos/' + p.slug"
+              >{{ s.buttonLabel || 'Ver producto' }}
+              @if (s.buttonLabel || s.title) {
+                <span class="sr-only">: {{ p.name }}</span>
+              }
+            </a>
+          </div>
+        }
+      } @else if (s.type === 'FEATURED' || s.type === 'NEWEST') {
+        <a class="all" [attr.href]="catalog()">Ver todos los productos</a>
+      }
+    </div>
+    @if (videoBlock) {
+      @if (video(); as clip) {
+        <sps-youtube-player
+          [video]="clip"
+          [title]="heading() ?? name()"
+          [poster]="s.desktopImage"
+        />
+      } @else if (preview()) {
+        <p class="pending">Pega un enlace de YouTube para ver aquí el video.</p>
+      }
+    } @else if (s.type === 'FAQ') {
+      <div class="questions">
+        @for (item of s.items; track $index) {
+          <details>
+            <summary>{{ item.question }}</summary>
+            <p>{{ item.answer }}</p>
+          </details>
+        }
+      </div>
+    } @else if (s.items.length && !spotlight) {
+      <ol [attr.role]="s.type === 'STEPS' ? null : 'list'">
+        @for (item of s.items; track $index) {
+          <li>
+            @if (s.type === 'STEPS') {
+              <span aria-hidden="true">{{ $index + 1 }}</span>
+            }
+            @if (s.type === 'HIGHLIGHTS') {
+              <svg
+                viewBox="0 0 24 24"
+                width="24"
+                height="24"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="m4 12.5 5 5L20 6.5" />
+              </svg>
+            }
+            <h3>{{ item.question }}</h3>
+            <p>{{ item.answer }}</p>
+          </li>
+        }
+      </ol>
+    }
+    <ng-content />
+  </div>
+</section>

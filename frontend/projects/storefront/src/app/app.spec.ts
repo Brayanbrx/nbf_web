@@ -64,6 +64,10 @@ describe('Tienda', () => {
   }
 
   const HOME = {
+    '/home': {
+      theme: null,
+      sections: [section('HERO', 'Título de la portada'), section('BUY_STEPS', 'Cómo comprar')],
+    },
     '/wellness-goals': [],
     '/featured-products': [],
     '/products': { items: [], page: 0, size: 8, total: 0 },
@@ -140,6 +144,86 @@ describe('Tienda', () => {
     expect(element().querySelector('a[href="/"]')!.textContent).toContain('Volver a Salud Plena');
   });
 
+  it('muestra los pasos y el contacto sin recuperar la portada ni el catálogo ocultos', async () => {
+    const brand = {
+      ...brandSummary(NOVA),
+      description: 'No se debe mostrar',
+      hiddenTypes: ['HERO', 'STORY', 'FEATURED', 'BUNDLES'],
+      sections: [
+        {
+          ...section('STEPS', 'Tu pedido'),
+          items: [{ question: 'Elige', answer: 'Selecciona un producto' }],
+        },
+        section('CONTACT', 'Escríbenos'),
+      ],
+    };
+    await open(
+      '/marcas/nova',
+      [NOVA, ALMA],
+      { '/brands/nova': brand },
+      { whatsapp: '59170000000' },
+    );
+    expect(element().querySelector('main ol h3')?.textContent).toBe('Elige');
+    expect(element().querySelector('main [data-kind="HERO"]')).toBeNull();
+    expect(element().querySelector('main')?.textContent).not.toContain(brand.description);
+    expect(element().querySelector('main a.action')?.getAttribute('href')).toContain(
+      'https://wa.me/59170000000',
+    );
+    http.expectNone((req) => req.url.includes('featured-products'));
+  });
+
+  it('muestra el producto elegido y el video, que no carga YouTube hasta pulsarlo', async () => {
+    const spotlight = (productSlug: string, title: string) => ({
+      ...section('SPOTLIGHT', title),
+      productSlug,
+      buttonLabel: 'Ver ficha',
+      items: [{ question: '28 sobres', answer: 'Uno al día' }],
+    });
+    const brand = {
+      ...brandSummary(NOVA),
+      description: null,
+      hiddenTypes: ['HERO', 'FEATURED', 'BUNDLES'],
+      sections: [
+        spotlight('elegido', 'Para tu mañana'),
+        spotlight('retirado', 'Ya no está'),
+        {
+          ...section('VIDEO', 'Conócenos'),
+          videoUrl: 'https://www.youtube.com/watch?v=aB3_-xYz901',
+        },
+      ],
+    };
+    const navigation = open('/marcas/nova', [NOVA, ALMA], {
+      '/brands/nova': brand,
+      '/products/elegido': {
+        name: 'Elegido',
+        slug: 'elegido',
+        price: '931.00',
+        netContent: '28 sobres',
+        images: [],
+      },
+    });
+    await vi.waitFor(() =>
+      http
+        .expectOne((request) => request.url === PUBLIC + '/products/retirado')
+        .flush({}, { status: 404, statusText: 'Not Found' }),
+    );
+    await navigation;
+    const blocks = element().querySelectorAll('main [data-kind="SPOTLIGHT"]');
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0].textContent).toContain('Bs 931,00');
+    expect(blocks[0].querySelector('dt')?.textContent).toBe('28 sobres');
+    expect(blocks[0].querySelector('a.action')?.getAttribute('href')).toBe('/productos/elegido');
+
+    const clip = element().querySelector<HTMLAnchorElement>('main [data-kind="VIDEO"] a')!;
+    expect(clip.href).toBe('https://www.youtube.com/watch?v=aB3_-xYz901');
+    expect(element().querySelector('iframe')).toBeNull();
+    clip.click();
+    await fixture.whenStable();
+    expect(element().querySelector('iframe')?.src).toContain(
+      'https://www.youtube-nocookie.com/embed/aB3_-xYz901?autoplay=1',
+    );
+  });
+
   it('al abrir WhatsApp cuenta desde dónde, sin enviar nada más', async () => {
     const beacon = vi.fn<(url: string, body: Blob) => boolean>(() => true);
     vi.stubGlobal('navigator', { sendBeacon: beacon });
@@ -175,12 +259,55 @@ describe('Tienda', () => {
     expect(element().querySelector('details.disclosure')!.textContent).toContain('¿Tiene envío?');
   });
 
+  it('respeta el orden configurado, el tema y el catálogo multimarca sin portada', async () => {
+    await open('/', [NOVA], {
+      ...HOME,
+      '/home': {
+        theme: {
+          primaryColor: '#123456',
+          secondaryColor: '#456789',
+          accentColor: '#123456',
+          textColor: '#111111',
+          backgroundColor: '#ffffff',
+          font: 'SERIF',
+          radius: 'SMALL',
+        },
+        sections: [
+          section('BANNER', 'Campaña'),
+          section('BRANDS', 'Elige tu marca'),
+          section('STORY', 'Historia'),
+        ],
+      },
+    });
+    const page = element().querySelector<HTMLElement>('sps-home-layout')!;
+    expect(page.style.getPropertyValue('--sp-color-primary')).toBe('#123456');
+    expect(page.querySelector('sp-home-hero')).toBeNull();
+    expect([...page.querySelectorAll('h2')].map((h) => h.textContent.trim())).toEqual([
+      'Campaña',
+      'Elige tu marca',
+      'Historia',
+    ]);
+    expect(page.querySelector('a.action')!.getAttribute('href')).toBe('/productos');
+    expect(page.querySelector('sp-brand-door')!.textContent).toContain('Nova');
+  });
+
+  it('mantiene una salida al catálogo si la única sección se queda sin artículos', async () => {
+    await open('/', [], {
+      ...HOME,
+      '/home': { theme: null, sections: [section('BUNDLES', 'Promociones')] },
+    });
+    const page = element().querySelector('sps-home-layout')!;
+    expect(page.textContent).not.toContain('Promociones');
+    expect(page.querySelector('a')?.getAttribute('href')).toBe('/productos');
+  });
+
   it('si la API no responde, la portada se muestra sin productos', async () => {
     const navigation = TestBed.inject(Router).navigateByUrl('/');
     const down = { status: 503, statusText: 'Service Unavailable' };
     await vi.waitFor(() => http.expectOne(`${PUBLIC}/settings`).flush('', down));
     http.match(() => true).forEach((request) => !request.cancelled && request.flush('', down));
     await vi.waitFor(() => http.expectOne(`${PUBLIC}/wellness-goals`).flush('', down));
+    http.match(() => true).forEach((request) => !request.cancelled && request.flush('', down));
     await navigation;
     await fixture.whenStable();
     expect(element().querySelector('h1')).not.toBeNull();

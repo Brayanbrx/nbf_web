@@ -1,0 +1,96 @@
+<h1 class="text-2xl font-semibold">Página de inicio</h1>
+<p class="mt-2 mb-6 max-w-2xl text-ink-muted">
+  Organiza la portada de la tienda. Los cambios se publican al guardar.
+</p>
+<spa-load-state [resource]="page" />
+@if (page.hasValue()) {
+  <div class="workspace">
+    <form [formGroup]="form" (ngSubmit)="save($event, appearancePanel)" class="min-w-0" novalidate>
+      <details #appearancePanel class="card mb-6">
+        <summary class="cursor-pointer font-semibold text-primary">
+          Colores, letra y esquinas
+        </summary>
+        <fieldset [disabled]="!canEdit || saving.pending()" class="mt-4 min-w-0">
+          <div class="grid gap-4 @min-[28rem]:grid-cols-2">
+            <spa-color-field label="Color principal" [control]="theme.controls.primaryColor" />
+            <spa-color-field
+              label="Color secundario"
+              hint="Arco del producto de portada."
+              [control]="theme.controls.secondaryColor"
+            />
+            <spa-color-field
+              label="Color de acento"
+              hint="Línea bajo los títulos del catálogo y de compra."
+              [control]="theme.controls.accentColor"
+            />
+            <spa-color-field label="Color de fondo" [control]="theme.controls.backgroundColor" />
+            <spa-color-field label="Color del texto" [control]="theme.controls.textColor" />
+            <sps-select-field label="Letra" [options]="fonts" [control]="theme.controls.font" />
+            <sps-select-field
+              label="Esquinas"
+              [options]="radii"
+              [control]="theme.controls.radius"
+            />
+          </div>
+          @if (lowContrast()) {
+            <p class="mt-3 text-sm text-warning" role="status">
+              El texto o el color principal tiene poco contraste con el fondo. Ajusta los colores
+              para facilitar la lectura.
+            </p>
+          }
+          @if (usesLogoGreen()) {
+            <p class="mt-3 text-sm text-ink-muted">
+              Para el texto y los enlaces, la tienda sustituye el verde del logo por el tono más
+              oscuro #1B7F20.
+            </p>
+          }
+          @if (canEdit) {
+            <button type="button" class="btn-link mt-3" (click)="resetTheme()">
+              Restablecer aspecto institucional
+            </button>
+          }
+        </fieldset>
+      </details>
+      <spa-sections-editor
+        [sections]="sections"
+        [types]="types"
+        [max]="20"
+        [home]="true"
+        [canEdit]="canEdit"
+        [pending]="saving.pending()"
+        [dirty]="form.dirty && !!design().sections.length"
+        [products]="preview.products()"
+        [hints]="hints"
+        [defaults]="defaults"
+        saveLabel="Guardar página"
+        (previewed)="preview.expand()"
+        note="Arrastra las secciones o usa las flechas. Los bloques sin datos publicados se omiten."
+      >
+        <div empty>
+          @if (canEdit) {
+            <button
+              class="btn btn-secondary"
+              type="button"
+              (click)="template()"
+              [disabled]="saving.pending()"
+            >
+              Usar plantilla inicial
+            </button>
+          }
+        </div>
+        @if (!design().sections.length) {
+          <p class="mt-3 text-danger" role="alert">Deja al menos una sección visible.</p>
+        }
+        <spa-problem-alert
+          class="mt-4 block empty:hidden"
+          [problem]="saving.problem()"
+          (reload)="reload()"
+        />
+        @if (notice() && !form.dirty) {
+          <p class="alert alert-success mt-4" role="status">{{ notice() }}</p>
+        }
+      </spa-sections-editor>
+    </form>
+    <spa-home-preview #preview [design]="design()" />
+  </div>
+}

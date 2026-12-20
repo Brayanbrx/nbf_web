@@ -1,0 +1,21 @@
+/* Formulario y vista previa: uno al lado del otro si caben. */
+:host {
+  display: block;
+  container: editor / inline-size;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  align-items: start;
+  max-width: 100rem;
+}
+@container editor (min-width:58rem) {
+  .workspace {
+    grid-template-columns: minmax(25rem, 4fr) minmax(0, 5fr);
+  }
+  .workspace > :last-child {
+    position: sticky;
+    top: 1rem;
+  }
+}

@@ -152,6 +152,7 @@ class EndpointPermissionMatrixIT extends ApiIntegrationTest {
             Map.entry("requestHours", 72), Map.entry("quoteHours", 24), Map.entry("paymentHours", 48),
             Map.entry("accessDays", 7), Map.entry("maxQuantity", 99), Map.entry("maxProducts", 30),
             Map.entry("nameRequired", false), Map.entry("phoneRequired", false),
+            Map.entry("cashEnabled", true), Map.entry("method", "BANK"),
             Map.entry("dailyEnabled", true), Map.entry("dailyAt", "02:30"), Map.entry("keepDaily", 7),
             Map.entry("keepWeekly", 4), Map.entry("keepDays", 30), Map.entry("items", Set.of()),
             Map.entry("pricingMode", "SUM_OF_ITEMS"));

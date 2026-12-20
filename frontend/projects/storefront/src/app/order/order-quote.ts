@@ -45,8 +45,7 @@ import { formatDate, questionMessage } from './order-messages';
           {{ accepting.pending() ? 'Aceptando…' : 'Aceptar el total' }}
         </button>
         <p class="mt-3 max-w-prose text-sm">
-          Puedes aceptarlo hasta el {{ date(order().expiresAt!) }}. Después te mostramos el QR para
-          pagar.
+          Puedes aceptarlo hasta el {{ date(order().expiresAt!) }}. Después te mostramos cómo pagar.
         </p>
       }
       <div role="alert">

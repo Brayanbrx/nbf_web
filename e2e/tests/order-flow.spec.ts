@@ -94,11 +94,13 @@ test('un pedido de invitado llega hasta la entrega con el total exacto', async (
   const qr = page.getByTestId('qr');
   await expect(qr).toBeVisible();
   expect(await qr.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(400);
+  await expect(page.getByTestId('cash')).toContainText(/Bs\s2\.320,20/);
   expect((await page.request.get(`${PRIVATE}/qr`)).status()).toBe(404);
 
   await openInPanel(panel, reference);
   await panel.getByRole('button', { name: 'Registrar pago' }).click();
   const dialog = panel.getByRole('dialog');
+  await dialog.getByLabel('Con QR').check();
   await fill(dialog.getByLabel('Monto en Bs'), '2320');
   await dialog.getByRole('button', { name: 'Registrar pago' }).click();
   await expect(dialog.getByText('El abono debe ser de')).toBeVisible();
@@ -173,7 +175,7 @@ test('con cuenta se acepta y se ve el QR incluso si se reemplazó el enlace', as
   expect((await post('expire', { version })).status()).toBe(409);
   expect((await post('ship', { version })).status()).toBe(409);
   expect((await post('cancel', { version, reason: 'Prueba' })).status()).toBe(200);
-  const amount = { amount: '1150.10', version: version + 1 };
+  const amount = { method: 'BANK', amount: '1150.10', version: version + 1 };
   expect((await post('payments/verify', amount)).status()).toBe(409);
   await page.reload();
   await expect(page.getByTestId('status')).toHaveText('Cancelado.');

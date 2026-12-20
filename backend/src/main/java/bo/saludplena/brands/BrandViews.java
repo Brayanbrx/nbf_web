@@ -27,7 +27,8 @@ class BrandViews {
     }
 
     record Section(BrandSection.Type type, String title, String body, String buttonLabel, String imageAlt,
-            MediaAsset desktopImage, MediaAsset mobileImage, List<Faq> items, boolean enabled) {
+            MediaAsset desktopImage, MediaAsset mobileImage, List<Faq> items, boolean enabled, String videoUrl,
+            String productSlug) {
     }
 
     record Detail(UUID id, String name, String slug, String tagline, String description, BrandStatus status,
@@ -44,12 +45,12 @@ class BrandViews {
     }
 
     record PublicSection(BrandSection.Type type, String title, String body, String buttonLabel, String imageAlt,
-            MediaImage desktopImage, MediaImage mobileImage, List<Faq> items) {
+            MediaImage desktopImage, MediaImage mobileImage, List<Faq> items, String videoUrl, String productSlug) {
     }
 
     /** {@code slug} es siempre el vigente: si difiere del pedido, la tienda redirige con 301. */
     record PublicDetail(String name, String slug, String tagline, String description, MediaImage logo,
-            PublicTheme theme, List<PublicSection> sections) {
+            PublicTheme theme, List<PublicSection> sections, List<BrandSection.Type> hiddenTypes) {
     }
 
     private final MediaService media;
@@ -71,7 +72,8 @@ class BrandViews {
                 t.textColor(), t.font(), t.radius(), get(images, t.faviconId()), ThemeCheck.of(t));
         List<Section> sections = b.sections().stream()
                 .map(s -> new Section(s.type(), s.title(), s.body(), s.buttonLabel(), s.imageAlt(),
-                        get(images, s.desktopImageId()), get(images, s.mobileImageId()), s.items(), s.enabled()))
+                        get(images, s.desktopImageId()), get(images, s.mobileImageId()), s.items(), s.enabled(),
+                        s.videoUrl(), s.productSlug()))
                 .toList();
         return new Detail(b.id(), b.name(), b.slug(), b.tagline(), b.description(), b.status(), b.wasPublished(),
                 get(images, b.logoId()), b.priceCurrency(), b.exchangeRate().toPlainString(),
@@ -89,10 +91,12 @@ class BrandViews {
         Map<UUID, MediaAsset> images = images(b);
         List<PublicSection> sections = b.sections().stream().filter(BrandSection::enabled)
                 .map(s -> new PublicSection(s.type(), s.title(), s.body(), s.buttonLabel(), s.imageAlt(),
-                        image(images, s.desktopImageId()), image(images, s.mobileImageId()), s.items()))
+                        image(images, s.desktopImageId()), image(images, s.mobileImageId()), s.items(),
+                        s.videoUrl(), s.productSlug()))
                 .toList();
         return new PublicDetail(b.name(), b.slug(), b.tagline(), b.description(), image(images, b.logoId()),
-                publicTheme(b.theme(), images), sections);
+                publicTheme(b.theme(), images), sections,
+                b.sections().stream().filter(s -> !s.enabled()).map(BrandSection::type).distinct().toList());
     }
 
     private static PublicTheme publicTheme(BrandTheme t, Map<UUID, MediaAsset> images) {

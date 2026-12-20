@@ -15,6 +15,9 @@ export interface OrderRules {
   maxProducts: number;
   nameRequired: boolean;
   phoneRequired: boolean;
+  /** Además del QR, se puede pagar en efectivo. */
+  cashEnabled: boolean;
+  cashNote: string | null;
 }
 
 export interface TextItem {
@@ -64,7 +67,14 @@ const FALLBACK: SiteSettings = {
   facebookUrl: null,
   instagramUrl: null,
   tiktokUrl: null,
-  orders: { maxQuantity: 99, maxProducts: 30, nameRequired: false, phoneRequired: false },
+  orders: {
+    maxQuantity: 99,
+    maxProducts: 30,
+    nameRequired: false,
+    phoneRequired: false,
+    cashEnabled: false,
+    cashNote: null,
+  },
   pages: [],
   bundles: false,
   texts: {

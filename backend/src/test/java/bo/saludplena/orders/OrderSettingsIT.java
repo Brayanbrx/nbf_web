@@ -17,7 +17,7 @@ class OrderSettingsIT extends OrderApiTest {
 
     private static final Map<String, Object> DEFAULTS = Map.of("requestHours", 72, "quoteHours", 24,
             "paymentHours", 48, "accessDays", 7, "maxQuantity", 99, "maxProducts", 30, "nameRequired", false,
-            "phoneRequired", false);
+            "phoneRequired", false, "cashEnabled", true);
 
     private Result update(Map<String, Object> changes) {
         Map<String, Object> body = new HashMap<>(DEFAULTS);
@@ -45,10 +45,11 @@ class OrderSettingsIT extends OrderApiTest {
         UUID before = orderId(send(client, body).expect(201));
 
         update(Map.of("requestHours", 5, "accessDays", 2, "maxQuantity", 2, "maxProducts", 1, "nameRequired", true,
-                "phoneRequired", true)).expect(200);
+                "phoneRequired", true, "cashEnabled", false, "cashNote", " Solo en La Paz. ")).expect(200);
         Result site = client.get("/api/v1/public/settings").expect(200);
         assertThat(site.<Map<String, Object>>json("$.orders")).containsExactlyInAnyOrderEntriesOf(
-                Map.of("maxQuantity", 2, "maxProducts", 1, "nameRequired", true, "phoneRequired", true));
+                Map.of("maxQuantity", 2, "maxProducts", 1, "nameRequired", true, "phoneRequired", true,
+                        "cashEnabled", false, "cashNote", "Solo en La Paz."));
 
         assertField(send(client, body), "items");
         body = order("GUEST", line(a.slug(), 3, "10.00"));
@@ -76,6 +77,7 @@ class OrderSettingsIT extends OrderApiTest {
         assertField(update(Map.of("accessDays", 91)), "accessDays");
         assertField(update(Map.of("maxQuantity", 1000)), "maxQuantity");
         assertField(update(Map.of("maxProducts", 101)), "maxProducts");
+        assertField(update(Map.of("cashNote", "x".repeat(301))), "cashNote");
         Map<String, Object> old = new HashMap<>(DEFAULTS);
         old.put("version", -1);
         panel.put(SETTINGS, old).expect(409, "STALE_VERSION");

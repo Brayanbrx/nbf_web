@@ -177,11 +177,11 @@ final class OrderViews {
         }
     }
 
-    record Movement(PaymentRepository.Kind kind, String amount, String bankReference, String note,
+    record Movement(PaymentRepository.Kind kind, PaymentRepository.Method method, String amount, String bankReference, String note,
             String recordedBy, Instant recordedAt) {
 
         static Movement of(PaymentRepository.Movement m) {
-            return new Movement(m.kind(), text(m.amount()), m.bankReference(), m.note(), m.recordedBy(),
+            return new Movement(m.kind(), m.method(), text(m.amount()), m.bankReference(), m.note(), m.recordedBy(),
                     m.recordedAt());
         }
     }

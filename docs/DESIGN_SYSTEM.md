@@ -58,6 +58,12 @@ Fuentes variables (pesos 400 a 800), recortadas al alfabeto latino y servidas po
 
 El navegador solo descarga las que usa la página. Escala de títulos fluida, sin saltos entre pantallas: `text-display` (40 a 80 px, portadas), `text-headline` (32 a 52 px, título de página) y `text-title` (24 a 36 px, secciones). El texto corre a 16 px como mínimo, con líneas de menos de 70 caracteres.
 
+## Apariencia del inicio
+
+El editor de inicio ofrece Figtree, Archivo, Literata y Nunito, cinco colores y cuatro opciones de esquinas. El botón «Restablecer aspecto institucional» recupera los valores de Salud Plena sin alterar las secciones. El panel avisa si el contraste del texto o del color principal con el fondo baja de 4,5 a 1. Si se elige el verde del logo para texto o color principal, se aplica el verde oscuro `#1B7F20`.
+
+El color secundario pinta el segundo arco alrededor del producto. El acento aparece bajo los títulos de las secciones de catálogo y compra. El tema se limita al cuerpo del inicio. Las tarjetas de las marcas conservan sus propias identidades.
+
 ## Identidad de una marca
 
 El panel pide cinco colores, una letra y un tipo de esquina. `themeVariables` (`shared/lib/brand-theme.ts`) calcula los demás tonos y la tienda los aplica como variables `--sp-*` en `sp-root`:
@@ -69,6 +75,7 @@ El panel pide cinco colores, una letra y un tipo de esquina. `themeVariables` (`
 
 | Página | Encabezado | Colores y letra | Pie |
 | --- | --- | --- | --- |
+| Página de inicio | Salud Plena | Tema de inicio, por defecto Salud Plena | Salud Plena |
 | Página de la marca | Logo y menú de la marca | Marca | Marca |
 | Catálogo con una sola marca, o ficha de producto | Logo de la marca, menú común | Marca | Salud Plena, con el color de la marca |
 | Todo lo demás, o catálogo con dos o más marcas | Salud Plena | Salud Plena | Salud Plena |
@@ -78,8 +85,10 @@ Con una marca abierta siempre está arriba «Volver a Salud Plena Bolivia», y c
 ## Componentes y medidas
 
 - Clases comunes en `shared/styles/components.css`: `btn`, `card`, `input`, `alert`, `link`, `wrap` (ancho máximo 80rem). Las de la tienda, en `storefront/src/styles.css`: `nav-link`, `footer-link`, `disclosure`.
-- Áreas táctiles de 44 px; foco visible con contorno de 2 px.
+- Áreas táctiles de 44 px (36 px en el menú del panel cuando se usa ratón); foco visible con contorno de 2 px.
 - Cortes: 640, 768, 1024 (menú completo y filtros a la vista) y 1280 px. Mínimo admitido, 360 px.
+- **Secciones de marca y de producto:** fondo blanco, suave o del color de la marca. Sobre el color de la marca, textos, íconos y botones cambian al tono que se lee encima.
+- **Ficha de producto:** la barra de compra aparece abajo al pasar los botones principales; no se muestra si el producto está agotado.
 - **Movimiento:** el círculo partido del logo se cierra alrededor de un producto al abrir la portada, y los colores cambian al entrar a una marca. Nada más se mueve solo. Con «reducir movimiento» activado en el sistema, ninguna de las dos.
 
 ## Activos del logo

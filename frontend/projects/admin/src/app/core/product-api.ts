@@ -2,7 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { ADMIN } from './api';
-import { BrandStatus, Category, Currency, MediaAsset, WellnessGoal } from './catalog-api';
+import {
+  BrandStatus,
+  Category,
+  Currency,
+  MediaAsset,
+  PageSection,
+  WellnessGoal,
+} from './catalog-api';
 
 export type ProductStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
 export type Availability = 'AVAILABLE' | 'ON_REQUEST' | 'OUT_OF_STOCK';
@@ -86,6 +93,9 @@ export interface Product extends ProductTexts {
   basePrice: string | null;
   /** En bolivianos; lo calcula el servidor. */
   price: string | null;
+  /** Frase que acompaña al nombre en la ficha. */
+  summary: string | null;
+  sections: PageSection[];
   version: number;
 }
 
@@ -117,6 +127,16 @@ export class ProductApi {
   update(product: Product, body: ProductData) {
     return firstValueFrom(
       this.http.put<Product>(this.url(product), { ...body, version: product.version }),
+    );
+  }
+
+  updatePage(product: Product, summary: string, sections: object[]) {
+    return firstValueFrom(
+      this.http.put<Product>(`${this.url(product)}/page`, {
+        summary,
+        sections,
+        version: product.version,
+      }),
     );
   }
 

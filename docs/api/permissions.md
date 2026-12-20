@@ -79,6 +79,7 @@ en cada endpoint: sin sesión → 401, con sesión y sin el permiso → 403, cli
 | GET | `/api/v1/admin/products/export` | `catalog.export` |
 | GET | `/api/v1/admin/products/options` | `products.read` |
 | POST | `/api/v1/admin/products/{id}/archive` | `products.archive` |
+| PUT | `/api/v1/admin/products/{id}/page` | `products.update` |
 | PATCH | `/api/v1/admin/products/{id}/price` | `products.price.update` |
 | POST | `/api/v1/admin/products/{id}/publish` | `products.publish` |
 | POST | `/api/v1/admin/products/{id}/restore` | `products.archive` |
@@ -93,6 +94,8 @@ en cada endpoint: sin sesión → 401, con sesión y sin el permiso → 403, cli
 | PUT | `/api/v1/admin/roles/{id}` | `roles.update` |
 | GET | `/api/v1/admin/roles` | `roles.read` |
 | POST | `/api/v1/admin/roles` | `roles.create` |
+| GET | `/api/v1/admin/settings/home` | `settings.read` |
+| PUT | `/api/v1/admin/settings/home` | `settings.update` |
 | GET | `/api/v1/admin/settings/orders` | `settings.read` |
 | PUT | `/api/v1/admin/settings/orders` | `settings.update` |
 | GET | `/api/v1/admin/settings/qr` | `settings.read` |

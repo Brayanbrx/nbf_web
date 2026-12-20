@@ -9,11 +9,12 @@ import bo.saludplena.users.Reauthentication;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Plazos, límites y QR de cobro. */
+/** Plazos, límites y formas de pago. */
 @Service
 class OrderSettingsService implements OrderRules {
 
@@ -45,7 +46,8 @@ class OrderSettingsService implements OrderRules {
     @Transactional(readOnly = true)
     public Rules rules() {
         OrderSettings.Values v = current().values();
-        return new Rules(v.maxQuantity(), v.maxProducts(), v.nameRequired(), v.phoneRequired());
+        return new Rules(v.maxQuantity(), v.maxProducts(), v.nameRequired(), v.phoneRequired(), v.cashEnabled(),
+                v.cashNote());
     }
 
     @Transactional(readOnly = true)
@@ -110,12 +112,14 @@ class OrderSettingsService implements OrderRules {
         put(changes, "maxProducts", before.maxProducts(), after.maxProducts());
         put(changes, "nameRequired", before.nameRequired(), after.nameRequired());
         put(changes, "phoneRequired", before.phoneRequired(), after.phoneRequired());
+        put(changes, "cashEnabled", before.cashEnabled(), after.cashEnabled());
+        put(changes, "cashNote", before.cashNote(), after.cashNote());
         return changes;
     }
 
     private static void put(Map<String, Object> changes, String field, Object before, Object after) {
-        if (!after.equals(before)) {
-            changes.put(field, Map.of("before", before == null ? "" : before, "after", after));
+        if (!Objects.equals(after, before)) {
+            changes.put(field, Map.of("before", before == null ? "" : before, "after", after == null ? "" : after));
         }
     }
 }

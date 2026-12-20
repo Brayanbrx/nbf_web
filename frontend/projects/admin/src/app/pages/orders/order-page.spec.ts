@@ -110,6 +110,14 @@ describe('Pedido en el panel', () => {
     fixture.detectChanges();
   }
 
+  function choose(label: string): void {
+    [...element().querySelectorAll('label')]
+      .find((l) => l.textContent!.trim() === label)!
+      .querySelector('input')!
+      .click();
+    fixture.detectChanges();
+  }
+
   const submit = () =>
     element()
       .querySelector('form')!
@@ -245,10 +253,19 @@ describe('Pedido en el panel', () => {
     click('Registrar pago');
     type('Monto en Bs', '1020,2');
     submit();
+    fixture.detectChanges();
+    expect(text()).toContain('Elige una opción.');
+    http.expectNone(`${PATH}/payments/verify`);
+
+    choose('Con QR');
+    type('Número de operación del banco', 'OP-1');
+    choose('En efectivo');
+    expect(text()).not.toContain('Número de operación');
+    submit();
     const request = http.expectOne(`${PATH}/payments/verify`);
     expect(request.request.body).toEqual({
+      method: 'CASH',
       amount: '1020.2',
-      bankReference: '',
       note: '',
       version: 4,
     });

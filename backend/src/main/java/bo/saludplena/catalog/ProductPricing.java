@@ -70,6 +70,14 @@ class ProductPricing implements BrandProducts {
                 .list();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean has(UUID brandId, String slug) {
+        return jdbc.sql("SELECT EXISTS (SELECT 1 FROM products WHERE brand_id = ? AND slug = ?"
+                + " AND publication_status <> 'ARCHIVED')")
+                .params(brandId, slug).query(Boolean.class).single();
+    }
+
     /** {@code round()} de PostgreSQL sobre NUMERIC redondea igual que HALF_UP con importes positivos. */
     @Override
     @Transactional(propagation = Propagation.MANDATORY)

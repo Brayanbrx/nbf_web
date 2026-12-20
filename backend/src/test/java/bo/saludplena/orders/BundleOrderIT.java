@@ -84,7 +84,7 @@ class BundleOrderIT extends OrderApiTest {
         assertThat(seen.<List<String>>json("$.order.quote.changes"))
                 .containsExactly("«Combo energía»: 1 en lugar de 2.", "«Magnesio» no está disponible.");
         panel.post(PANEL + "/" + id + "/payments/verify",
-                Map.of("amount", "230.00", "version", version("orders", id))).expect(200);
+                Map.of("method", "BANK", "amount", "230.00", "version", version("orders", id))).expect(200);
     }
 
     @Test

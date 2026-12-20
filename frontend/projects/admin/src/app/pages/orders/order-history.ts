@@ -62,6 +62,7 @@ const ACTORS = {
                 <p>{{ bs(payment.amount) }}</p>
               </div>
               <p class="text-sm break-words text-ink-muted">
+                {{ payment.method === 'CASH' ? 'En efectivo' : 'Por banco' }}.
                 {{ payment.recordedBy }}, {{ payment.recordedAt | date }}
                 @if (payment.bankReference) {
                   <span class="block">Operación {{ payment.bankReference }}</span>

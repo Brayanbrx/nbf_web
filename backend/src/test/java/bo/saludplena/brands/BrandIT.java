@@ -200,9 +200,56 @@ class BrandIT extends ApiIntegrationTest {
         assertThat(shown.<List<String>>json("$.sections[*].type")).containsExactly("HERO", "FAQ");
         assertThat(shown.<List<Object>>json("$.sections[0].mobileImage.sources")).isNotEmpty();
 
+        assertThat(shown.<List<String>>json("$.hiddenTypes")).containsExactly("STORY");
+        assertThat(shown.<List<String>>json("$.sections[*].title")).doesNotContain("<b>Historia</b>");
+
         Result reordered = panel.put(brand.path("/sections"), Map.of("version", version(brand),
                 "sections", List.of(faq, hero))).expect(200);
         assertThat(reordered.<List<String>>json("$.sections[*].type")).containsExactly("FAQ", "HERO");
+    }
+
+    @Test
+    void sectionVariantsSurviveReloadAndValidateListsAndSingletons() {
+        TestBrand brand = published();
+        List<String> types = List.of("BANNER", "HIGHLIGHTS", "STEPS", "STATS", "CONTACT", "BUNDLES",
+                "SPOTLIGHT", "NEWEST");
+        var sections = types.stream().map(type -> Map.of("type", type, "enabled", true, "title", "Título",
+                "buttonLabel", "Consultar", "items", List.of(Map.of("question", " Uno ", "answer", " Dos ")))).toList();
+        panel.put(brand.path("/sections"), Map.of("version", version(brand), "sections", sections)).expect(200);
+        Result shown = browser().get(PUBLIC + "/" + brand.slug()).expect(200);
+        assertThat(shown.<List<String>>json("$.sections[*].type")).containsExactlyElementsOf(types);
+        assertThat(shown.<String>json("$.sections[2].items[0].answer")).isEqualTo("Dos");
+        assertThat(shown.<String>json("$.sections[4].buttonLabel")).isEqualTo("Consultar");
+        assertThat(shown.<List<Object>>json("$.sections[4].items")).isEmpty();
+        assertSectionError(brand, "sections[0].items",
+                List.of(Map.of("type", "STEPS", "title", "Pasos", "enabled", true)));
+        Map<String, Object> combos = Map.of("type", "BUNDLES", "enabled", true);
+        assertSectionError(brand, "sections[1].type", List.of(combos, combos));
+    }
+
+    @Test
+    void videosKeepOnlyTheirCanonicalLinkAndSpotlightsTheirProduct() {
+        TestBrand brand = published();
+        Map<String, Object> video = Map.of("type", "VIDEO", "title", "Conócenos", "enabled", true,
+                "videoUrl", "https://youtu.be/aB3_-xYz901?si=rastreo");
+        Map<String, Object> spotlight = Map.of("type", "SPOTLIGHT", "enabled", true, "buttonLabel", "Ver ficha",
+                "items", List.of(Map.of("question", "28 sobres", "answer", "Uno al día")));
+        panel.put(brand.path("/sections"), Map.of("version", version(brand),
+                "sections", List.of(video, video, spotlight, spotlight))).expect(200);
+        Result shown = browser().get(PUBLIC + "/" + brand.slug()).expect(200);
+        assertThat(shown.<List<String>>json("$.sections[*].type"))
+                .containsExactly("VIDEO", "VIDEO", "SPOTLIGHT", "SPOTLIGHT");
+        assertThat(shown.<String>json("$.sections[0].videoUrl"))
+                .isEqualTo("https://www.youtube.com/watch?v=aB3_-xYz901");
+        assertThat(shown.<String>json("$.sections[2].buttonLabel")).isEqualTo("Ver ficha");
+        assertThat(shown.<String>json("$.sections[2].items[0].question")).isEqualTo("28 sobres");
+
+        assertSectionError(brand, "sections[0].videoUrl",
+                List.of(Map.of("type", "VIDEO", "title", "X", "enabled", true)));
+        assertSectionError(brand, "sections[0].videoUrl", List.of(Map.of("type", "VIDEO", "title", "X",
+                "enabled", true, "videoUrl", "https://www.youtube.com/@canal")));
+        assertSectionError(brand, "sections[0].productSlug",
+                List.of(Map.of("type", "SPOTLIGHT", "enabled", true, "productSlug", "no-es-de-la-marca")));
     }
 
     @Test

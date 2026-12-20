@@ -47,9 +47,10 @@ export class BuyBox {
     source: () => this.product().slug,
     computation: () => 1,
   });
-  protected readonly result = signal('');
+  /** Aviso del último intento de agregarlo. */
+  readonly result = signal('');
 
-  protected add(): void {
+  add(quantity = this.quantity()): void {
     const { maxProducts, maxQuantity } = this.cart.limits();
     const messages = {
       ADDED: 'Agregado a tu carrito.',
@@ -57,9 +58,7 @@ export class BuyBox {
       LINE_LIMIT: `Tu carrito ya tiene ${countOf(maxProducts, 'producto distinto', 'productos distintos')}, el máximo por pedido.`,
     };
     const { slug } = this.product();
-    this.result.set(
-      messages[this.cart.add(this.bundle() ? bundleId(slug) : slug, this.quantity())],
-    );
+    this.result.set(messages[this.cart.add(this.bundle() ? bundleId(slug) : slug, quantity)]);
   }
 
   /** Va solo con este producto: el carrito queda como estaba. */

@@ -291,7 +291,7 @@ paths:
     get:
       tags:
       - Contenido y ajustes
-      summary: "Plazos, límites y datos obligatorios de los pedidos"
+      summary: "Plazos, límites, datos obligatorios y pago en efectivo de los pedidos"
       operationId: get_1
       responses:
         "200":
@@ -318,6 +318,37 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/View"
+  /api/v1/admin/settings/home:
+    get:
+      tags:
+      - Contenido y ajustes
+      summary: Diseño de la página de inicio
+      operationId: home
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/HomeView"
+    put:
+      tags:
+      - Contenido y ajustes
+      summary: Guardar el aspecto y las secciones de inicio
+      operationId: updateHome
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateHomeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/HomeView"
   /api/v1/admin/roles/{id}:
     get:
       tags:
@@ -450,12 +481,39 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/Detail"
+  /api/v1/admin/products/{id}/page:
+    put:
+      tags:
+      - Productos
+      summary: Reemplazar la frase destacada y las secciones de la ficha; las preguntas
+        van al final
+      operationId: updatePage
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePageRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
   /api/v1/admin/pages/{slug}:
     put:
       tags:
       - Contenido y ajustes
       summary: "Editar, publicar o retirar una página legal"
-      operationId: updatePage
+      operationId: updatePage_1
       parameters:
       - name: slug
         in: path
@@ -1442,7 +1500,8 @@ paths:
     post:
       tags:
       - Pedidos (panel)
-      summary: "Registrar el abono completo, después de verlo en el banco"
+      summary: "Registrar el abono completo, después de verlo en el banco o de recibir\
+        \ el efectivo"
       operationId: verifyPayment
       parameters:
       - name: id
@@ -2700,6 +2759,19 @@ paths:
               schema:
                 type: string
                 format: byte
+  /api/v1/public/home:
+    get:
+      tags:
+      - Sitio público
+      summary: Aspecto y secciones visibles de la página de inicio
+      operationId: home_1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PublicHome"
   /api/v1/public/featured-products:
     get:
       tags:
@@ -3817,6 +3889,10 @@ components:
           type: boolean
         phoneRequired:
           type: boolean
+        cashEnabled:
+          type: boolean
+        cashNote:
+          type: string
     View:
       type: object
       properties:
@@ -3869,11 +3945,18 @@ components:
           type: boolean
         phoneRequired:
           type: boolean
+        cashEnabled:
+          type: boolean
+        cashNote:
+          type: string
+          maxLength: 300
+          minLength: 0
         version:
           type: integer
           format: int32
       required:
       - accessDays
+      - cashEnabled
       - maxProducts
       - maxQuantity
       - nameRequired
@@ -3882,6 +3965,267 @@ components:
       - quoteHours
       - requestHours
       - version
+    HomeItemRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          maxLength: 200
+          minLength: 0
+        answer:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - answer
+      - question
+    HomeSectionRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - HERO
+          - GOALS
+          - BRANDS
+          - FEATURED
+          - NEWEST
+          - BUNDLES
+          - BUY_STEPS
+          - BANNER
+          - STORY
+          - FAQ
+          - STEPS
+          - STATS
+          - HIGHLIGHTS
+          - CONTACT
+          - VIDEO
+          - SPOTLIGHT
+        title:
+          type: string
+          maxLength: 120
+          minLength: 0
+        body:
+          type: string
+          maxLength: 4000
+          minLength: 0
+        buttonLabel:
+          type: string
+          maxLength: 40
+          minLength: 0
+        imageAlt:
+          type: string
+          maxLength: 200
+          minLength: 0
+        desktopImageId:
+          type: string
+          format: uuid
+        mobileImageId:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HomeItemRequest"
+          maxItems: 30
+          minItems: 0
+        enabled:
+          type: boolean
+        videoUrl:
+          type: string
+          maxLength: 2048
+          minLength: 0
+        productSlug:
+          type: string
+          maxLength: 80
+          minLength: 0
+          pattern: "^$|[a-z0-9]+(-[a-z0-9]+)*"
+      required:
+      - enabled
+      - items
+      - type
+    HomeTheme:
+      type: object
+      properties:
+        primaryColor:
+          type: string
+          pattern: "#[0-9a-fA-F]{6}"
+        secondaryColor:
+          type: string
+          pattern: "#[0-9a-fA-F]{6}"
+        accentColor:
+          type: string
+          pattern: "#[0-9a-fA-F]{6}"
+        backgroundColor:
+          type: string
+          pattern: "#[0-9a-fA-F]{6}"
+        textColor:
+          type: string
+          pattern: "#[0-9a-fA-F]{6}"
+        font:
+          type: string
+          enum:
+          - FIGTREE
+          - SANS
+          - SERIF
+          - ROUNDED
+        radius:
+          type: string
+          enum:
+          - NONE
+          - SMALL
+          - MEDIUM
+          - LARGE
+      required:
+      - accentColor
+      - backgroundColor
+      - font
+      - primaryColor
+      - radius
+      - secondaryColor
+      - textColor
+    UpdateHomeRequest:
+      type: object
+      properties:
+        theme:
+          $ref: "#/components/schemas/HomeTheme"
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/HomeSectionRequest"
+          maxItems: 20
+          minItems: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - sections
+      - theme
+      - version
+    HomeBlockMediaAsset:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - HERO
+          - GOALS
+          - BRANDS
+          - FEATURED
+          - NEWEST
+          - BUNDLES
+          - BUY_STEPS
+          - BANNER
+          - STORY
+          - FAQ
+          - STEPS
+          - STATS
+          - HIGHLIGHTS
+          - CONTACT
+          - VIDEO
+          - SPOTLIGHT
+        title:
+          type: string
+        body:
+          type: string
+        buttonLabel:
+          type: string
+        imageAlt:
+          type: string
+        desktopImage:
+          $ref: "#/components/schemas/MediaAsset"
+        mobileImage:
+          $ref: "#/components/schemas/MediaAsset"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HomeItem"
+        enabled:
+          type: boolean
+        videoUrl:
+          type: string
+        productSlug:
+          type: string
+    HomeItem:
+      type: object
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+    HomeView:
+      type: object
+      properties:
+        theme:
+          $ref: "#/components/schemas/HomeTheme"
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/HomeBlockMediaAsset"
+        heroTitle:
+          type: string
+        heroText:
+          type: string
+        version:
+          type: integer
+          format: int32
+    MediaAsset:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+          enum:
+          - LOGO
+          - FAVICON
+          - BANNER_DESKTOP
+          - BANNER_MOBILE
+          - PRODUCT
+          - QR
+        originalName:
+          type: string
+        width:
+          type: integer
+          format: int32
+        height:
+          type: integer
+          format: int32
+        sizeBytes:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        image:
+          $ref: "#/components/schemas/MediaImage"
+    MediaImage:
+      type: object
+      properties:
+        width:
+          type: integer
+          format: int32
+        height:
+          type: integer
+          format: int32
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+    Source:
+      type: object
+      properties:
+        type:
+          type: string
+        width:
+          type: integer
+          format: int32
+        height:
+          type: integer
+          format: int32
+        url:
+          type: string
     UpdateRoleRequest:
       type: object
       properties:
@@ -4128,6 +4472,12 @@ components:
           type: string
         price:
           type: string
+        summary:
+          type: string
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/Section"
         version:
           type: integer
           format: int32
@@ -4138,83 +4488,132 @@ components:
           $ref: "#/components/schemas/MediaAsset"
         alt:
           type: string
-    MediaAsset:
-      type: object
-      properties:
-        id:
-          type: string
-          format: uuid
-        purpose:
-          type: string
-          enum:
-          - LOGO
-          - FAVICON
-          - BANNER_DESKTOP
-          - BANNER_MOBILE
-          - PRODUCT
-          - QR
-        originalName:
-          type: string
-        width:
-          type: integer
-          format: int32
-        height:
-          type: integer
-          format: int32
-        sizeBytes:
-          type: integer
-          format: int64
-        createdAt:
-          type: string
-          format: date-time
-        image:
-          $ref: "#/components/schemas/MediaImage"
-    MediaImage:
-      type: object
-      properties:
-        width:
-          type: integer
-          format: int32
-        height:
-          type: integer
-          format: int32
-        sources:
-          type: array
-          items:
-            $ref: "#/components/schemas/Source"
-    Source:
+    Section:
       type: object
       properties:
         type:
           type: string
-        width:
-          type: integer
-          format: int32
-        height:
-          type: integer
-          format: int32
-        url:
+          enum:
+          - STORY
+          - HIGHLIGHTS
+          - STEPS
+          - STATS
+          - VIDEO
+          - CONTACT
+          - FAQ
+        title:
           type: string
-    UpdatePageRequest:
+        body:
+          type: string
+        buttonLabel:
+          type: string
+        desktopImage:
+          $ref: "#/components/schemas/MediaAsset"
+        imageAlt:
+          type: string
+        imageRight:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        videoUrl:
+          type: string
+        background:
+          type: string
+          enum:
+          - PLAIN
+          - SOFT
+          - BRAND
+        enabled:
+          type: boolean
+    ItemRequest:
       type: object
       properties:
+        question:
+          type: string
+          maxLength: 200
+          minLength: 0
+        answer:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - answer
+      - question
+    SectionRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - STORY
+          - HIGHLIGHTS
+          - STEPS
+          - STATS
+          - VIDEO
+          - CONTACT
+          - FAQ
         title:
           type: string
           maxLength: 120
           minLength: 0
         body:
           type: string
-          maxLength: 20000
+          maxLength: 4000
           minLength: 0
-        published:
+        buttonLabel:
+          type: string
+          maxLength: 40
+          minLength: 0
+        desktopImageId:
+          type: string
+          format: uuid
+        imageAlt:
+          type: string
+          maxLength: 200
+          minLength: 0
+        imageRight:
           type: boolean
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ItemRequest"
+          maxItems: 30
+          minItems: 0
+        videoUrl:
+          type: string
+          maxLength: 300
+          minLength: 0
+        background:
+          type: string
+          enum:
+          - PLAIN
+          - SOFT
+          - BRAND
+        enabled:
+          type: boolean
+      required:
+      - enabled
+      - type
+    UpdatePageRequest:
+      type: object
+      properties:
+        summary:
+          type: string
+          maxLength: 200
+          minLength: 0
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/SectionRequest"
+          maxItems: 15
+          minItems: 0
         version:
           type: integer
           format: int32
       required:
-      - body
-      - published
-      - title
+      - sections
       - version
     PageView:
       type: object
@@ -4540,63 +4939,6 @@ components:
       required:
       - theme
       - version
-    FaqRequest:
-      type: object
-      properties:
-        question:
-          type: string
-          maxLength: 200
-          minLength: 0
-        answer:
-          type: string
-          maxLength: 2000
-          minLength: 0
-      required:
-      - answer
-      - question
-    SectionRequest:
-      type: object
-      properties:
-        type:
-          type: string
-          enum:
-          - HERO
-          - STORY
-          - FEATURED
-          - FAQ
-        title:
-          type: string
-          maxLength: 120
-          minLength: 0
-        body:
-          type: string
-          maxLength: 4000
-          minLength: 0
-        buttonLabel:
-          type: string
-          maxLength: 40
-          minLength: 0
-        imageAlt:
-          type: string
-          maxLength: 200
-          minLength: 0
-        desktopImageId:
-          type: string
-          format: uuid
-        mobileImageId:
-          type: string
-          format: uuid
-        items:
-          type: array
-          items:
-            $ref: "#/components/schemas/FaqRequest"
-          maxItems: 30
-          minItems: 0
-        enabled:
-          type: boolean
-      required:
-      - enabled
-      - type
     UpdateSectionsRequest:
       type: object
       properties:
@@ -5205,6 +5547,11 @@ components:
           enum:
           - PAYMENT
           - REFUND
+        method:
+          type: string
+          enum:
+          - BANK
+          - CASH
         amount:
           type: string
         bankReference:
@@ -5287,6 +5634,11 @@ components:
     PaymentRequest:
       type: object
       properties:
+        method:
+          type: string
+          enum:
+          - BANK
+          - CASH
         amount:
           type: string
           pattern: "[0-9]{1,10}(\\.[0-9]{1,2})?"
@@ -5303,10 +5655,16 @@ components:
           format: int32
       required:
       - amount
+      - method
       - version
     RefundRequest:
       type: object
       properties:
+        method:
+          type: string
+          enum:
+          - BANK
+          - CASH
         amount:
           type: string
           pattern: "[0-9]{1,10}(\\.[0-9]{1,2})?"
@@ -5323,6 +5681,7 @@ components:
           format: int32
       required:
       - amount
+      - method
       - reason
       - version
     VersionRequest:
@@ -5844,6 +6203,10 @@ components:
           type: boolean
         phoneRequired:
           type: boolean
+        cashEnabled:
+          type: boolean
+        cashNote:
+          type: string
     Link:
       type: object
       properties:
@@ -5953,6 +6316,12 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/PublicPhoto"
+        summary:
+          type: string
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicSection"
         related:
           type: array
           items:
@@ -5964,6 +6333,43 @@ components:
           $ref: "#/components/schemas/MediaImage"
         alt:
           type: string
+    PublicSection:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - STORY
+          - HIGHLIGHTS
+          - STEPS
+          - STATS
+          - VIDEO
+          - CONTACT
+          - FAQ
+        title:
+          type: string
+        body:
+          type: string
+        buttonLabel:
+          type: string
+        desktopImage:
+          $ref: "#/components/schemas/MediaImage"
+        imageAlt:
+          type: string
+        imageRight:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        videoUrl:
+          type: string
+        background:
+          type: string
+          enum:
+          - PLAIN
+          - SOFT
+          - BRAND
     PublicPage:
       type: object
       properties:
@@ -5976,6 +6382,59 @@ components:
         updatedAt:
           type: string
           format: date-time
+    HomeBlockMediaImage:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - HERO
+          - GOALS
+          - BRANDS
+          - FEATURED
+          - NEWEST
+          - BUNDLES
+          - BUY_STEPS
+          - BANNER
+          - STORY
+          - FAQ
+          - STEPS
+          - STATS
+          - HIGHLIGHTS
+          - CONTACT
+          - VIDEO
+          - SPOTLIGHT
+        title:
+          type: string
+        body:
+          type: string
+        buttonLabel:
+          type: string
+        imageAlt:
+          type: string
+        desktopImage:
+          $ref: "#/components/schemas/MediaImage"
+        mobileImage:
+          $ref: "#/components/schemas/MediaImage"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/HomeItem"
+        enabled:
+          type: boolean
+        videoUrl:
+          type: string
+        productSlug:
+          type: string
+    PublicHome:
+      type: object
+      properties:
+        theme:
+          $ref: "#/components/schemas/HomeTheme"
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/HomeBlockMediaImage"
     PublicCategory:
       type: object
       properties:

@@ -84,8 +84,25 @@ class ContentAdminController {
 
     private final ContentService content;
 
-    ContentAdminController(ContentService content) {
+    private final HomeService home;
+
+    ContentAdminController(ContentService content, HomeService home) {
+        this.home = home;
         this.content = content;
+    }
+
+    @GetMapping("/settings/home")
+    @PreAuthorize("hasAuthority('settings.read')")
+    @Operation(summary = "Diseño de la página de inicio")
+    HomeService.HomeView home() {
+        return home.home();
+    }
+
+    @PutMapping("/settings/home")
+    @PreAuthorize("hasAuthority('settings.update')")
+    @Operation(summary = "Guardar el aspecto y las secciones de inicio")
+    HomeService.HomeView updateHome(@Valid @RequestBody HomeService.UpdateHomeRequest body) {
+        return home.update(body);
     }
 
     @GetMapping("/settings")

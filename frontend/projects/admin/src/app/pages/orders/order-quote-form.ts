@@ -16,7 +16,7 @@ const QUANTITY = /^\s*\d{1,3}\s*$/;
   template: `
     @if (!data().qrReady) {
       <p class="alert alert-error" role="alert">
-        Primero carga el QR de cobro: sin él, el cliente no podría pagar.
+        Primero carga el QR de cobro: cada cotización guarda el suyo.
         <a routerLink="/ajustes/pedidos" class="link">Ir a los ajustes de pedidos</a>
       </p>
     }

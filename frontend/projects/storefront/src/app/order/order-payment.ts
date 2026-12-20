@@ -11,10 +11,10 @@ import {
 import { Submission, formatBs } from 'shared';
 import { Site, whatsappUrl } from '../core/site';
 import { OrderAccess, OrderApi, OrderDetail, isOverdue } from './order-api';
-import { formatDate, questionMessage, receiptMessage } from './order-messages';
+import { cashMessage, formatDate, questionMessage, receiptMessage } from './order-messages';
 
 /**
- * Pago con el QR de cobro. La imagen se pide con la misma autorización que el pedido y solo vive en la memoria
+ * Pago con el QR de cobro o, si el panel lo permite, en efectivo. La imagen se pide con la misma autorización que el pedido y solo vive en la memoria
  * de la página. Enviar el comprobante no cambia el estado: el pago lo verifica una persona en el banco.
  */
 @Component({
@@ -27,6 +27,9 @@ import { formatDate, questionMessage, receiptMessage } from './order-messages';
         <p class="mt-2 max-w-prose">
           Si ya pagaste, envíanos el comprobante. Si todavía quieres el pedido, escríbenos antes de
           pagar: los precios y las existencias pueden haber cambiado.
+          @if (cash()) {
+            Si ya acordamos que pagas en efectivo, no necesitas hacer nada.
+          }
         </p>
         @if (question(); as link) {
           <a [href]="link" target="_blank" rel="noopener" class="btn btn-primary mt-5"
@@ -34,7 +37,12 @@ import { formatDate, questionMessage, receiptMessage } from './order-messages';
           >
         }
       } @else {
-        <h2 id="pago" class="text-title font-bold">Paga {{ bs(order().total!) }} con el QR</h2>
+        <h2 id="pago" class="text-title font-bold">
+          Paga {{ bs(order().total!) }} {{ cash() ? 'con QR o en efectivo' : 'con el QR' }}
+        </h2>
+        @if (cash()) {
+          <h3 class="mt-6 text-xl font-bold">Con QR</h3>
+        }
         <div class="mt-5 grid gap-6 sm:grid-cols-[auto_1fr] sm:gap-8">
           <div class="w-full max-w-64">
             @if (image(); as image) {
@@ -89,6 +97,23 @@ import { formatDate, questionMessage, receiptMessage } from './order-messages';
             </p>
           </div>
         </div>
+        @if (cash()) {
+          <div class="mt-8 border-t border-ink/15 pt-6" data-testid="cash">
+            <h3 class="text-xl font-bold">En efectivo</h3>
+            <p class="mt-2 max-w-prose">
+              Escríbenos antes del {{ date(order().expiresAt!) }} y acordamos dónde y cuándo. Lleva
+              el monto exacto: <strong>{{ bs(order().total!) }}</strong>.
+            </p>
+            @if (cashNote(); as note) {
+              <p class="mt-2 max-w-prose break-words whitespace-pre-line">{{ note }}</p>
+            }
+            @if (cashLink(); as link) {
+              <a [href]="link" target="_blank" rel="noopener" class="btn btn-secondary mt-4"
+                >Acordar el pago en efectivo</a
+              >
+            }
+          </div>
+        }
       }
     </section>
   `,
@@ -108,6 +133,11 @@ export class OrderPayment {
   protected readonly question = computed(() => this.whatsapp(questionMessage));
   protected readonly receipt = computed(() =>
     this.whatsapp((reference) => receiptMessage(reference, this.order().total!)),
+  );
+  protected readonly cash = computed(() => this.site.settings().orders.cashEnabled);
+  protected readonly cashNote = computed(() => this.site.settings().orders.cashNote);
+  protected readonly cashLink = computed(() =>
+    this.whatsapp((reference) => cashMessage(reference, this.order().total!)),
   );
   /** La cotización aceptada: cada una puede llevar otro QR. */
   private readonly payable = computed(() =>

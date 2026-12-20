@@ -1,6 +1,7 @@
 package bo.saludplena.orders;
 
 import bo.saludplena.orders.OrderViews.AdminDetail;
+import bo.saludplena.orders.PaymentRepository.Method;
 import bo.saludplena.shared.web.ApiException;
 import bo.saludplena.shared.web.PageResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,6 +35,7 @@ class OrderAdminController {
     private static final String AMOUNT = "[0-9]{1,10}(\\.[0-9]{1,2})?";
     private static final String AMOUNT_ERROR = "Escribe un monto con 2 decimales como máximo.";
     private static final String REASON_ERROR = "Escribe el motivo.";
+    private static final String METHOD_ERROR = "Elige si fue por banco o en efectivo.";
 
     /** Lleva el ID del producto o el del combo, según lo que se pidió. */
     record QuoteLineRequest(UUID productId, UUID bundleId, @Min(0) @Max(OrderLine.MAX_QUANTITY) int quantity) {
@@ -59,6 +61,7 @@ class OrderAdminController {
     }
 
     record PaymentRequest(
+            @NotNull(message = METHOD_ERROR) Method method,
             @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_ERROR) String amount,
             @Size(max = 80) String bankReference,
             @Size(max = 300) String note,
@@ -66,6 +69,7 @@ class OrderAdminController {
     }
 
     record RefundRequest(
+            @NotNull(message = METHOD_ERROR) Method method,
             @NotNull @Pattern(regexp = AMOUNT, message = AMOUNT_ERROR) String amount,
             @Size(max = 80) String bankReference,
             @NotBlank(message = REASON_ERROR) @Size(max = 300) String reason,
@@ -160,18 +164,18 @@ class OrderAdminController {
 
     @PostMapping("/{id}/payments/verify")
     @PreAuthorize("hasAuthority('payments.verify')")
-    @Operation(summary = "Registrar el abono completo, después de verlo en el banco")
+    @Operation(summary = "Registrar el abono completo, después de verlo en el banco o de recibir el efectivo")
     AdminDetail verifyPayment(@PathVariable UUID id, @Valid @RequestBody PaymentRequest body) {
-        return flow.verifyPayment(id, amount(body.amount()), clean(body.bankReference()), clean(body.note()),
-                body.version());
+        return flow.verifyPayment(id, body.method(), amount(body.amount()), clean(body.bankReference()),
+                clean(body.note()), body.version());
     }
 
     @PostMapping("/{id}/payments/refund")
     @PreAuthorize("hasAuthority('payments.refund')")
     @Operation(summary = "Registrar la devolución completa ya hecha; no mueve dinero")
     AdminDetail refund(@PathVariable UUID id, @Valid @RequestBody RefundRequest body) {
-        return flow.refund(id, amount(body.amount()), clean(body.bankReference()), body.reason().strip(),
-                body.version());
+        return flow.refund(id, body.method(), amount(body.amount()), clean(body.bankReference()),
+                body.reason().strip(), body.version());
     }
 
     private static OrderFlowService.Line line(QuoteLineRequest line) {

@@ -1,7 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { BrandColors, MediaImage } from 'shared';
+import { HomeDesign, BrandColors, MediaImage, LandingSection, SectionType } from 'shared';
 
 const PUBLIC = '/api/v1/public';
 
@@ -19,21 +19,13 @@ export interface BrandSummary extends Link {
   theme: BrandColors & { favicon: MediaImage | null };
 }
 
-export interface BrandSection {
-  type: 'HERO' | 'STORY' | 'FEATURED' | 'FAQ';
-  title: string | null;
-  body: string | null;
-  buttonLabel: string | null;
-  imageAlt: string | null;
-  desktopImage: MediaImage | null;
-  mobileImage: MediaImage | null;
-  items: { question: string; answer: string }[];
-}
+export type BrandSection = LandingSection;
 
 export interface BrandDetail extends BrandSummary {
   description: string | null;
   /** Solo las visibles, en el orden elegido en el panel. */
   sections: BrandSection[];
+  hiddenTypes?: SectionType[];
 }
 
 export interface Goal extends Link {
@@ -76,6 +68,10 @@ export interface ProductDetail extends Link {
   warnings: string | null;
   allergens: string | null;
   images: Photo[];
+  /** Frase que acompaña al nombre. */
+  summary: string | null;
+  /** Solo las visibles; las preguntas, al final. */
+  sections: LandingSection[];
   related: ProductCard[];
 }
 
@@ -169,6 +165,10 @@ export class CatalogApi {
     const params: Record<string, string> = { sort: 'NEWEST', size: String(size) };
     const { items } = await this.products(brand ? { ...params, brand } : params);
     return items;
+  }
+
+  home(): Promise<HomeDesign> {
+    return this.get<HomeDesign>('/home');
   }
 
   goals(): Promise<Goal[]> {

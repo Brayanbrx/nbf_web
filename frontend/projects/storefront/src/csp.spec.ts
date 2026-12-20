@@ -13,5 +13,6 @@ describe('Política de contenido', () => {
     );
     expect(policy).not.toContain("script-src 'self' 'unsafe-inline'");
     expect(policy).toContain("frame-ancestors 'none'");
+    expect(policy).toContain('; frame-src https://www.youtube-nocookie.com;');
   });
 });

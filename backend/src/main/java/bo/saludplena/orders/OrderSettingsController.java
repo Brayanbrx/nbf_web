@@ -43,11 +43,14 @@ class OrderSettingsController {
             @Max(value = OrderLine.MAX_LINES, message = PRODUCTS) Integer maxProducts,
             @NotNull Boolean nameRequired,
             @NotNull Boolean phoneRequired,
+            @NotNull Boolean cashEnabled,
+            @Size(max = 300) String cashNote,
             @NotNull Integer version) {
 
         OrderSettings.Values values() {
             return new OrderSettings.Values(requestHours, quoteHours, paymentHours, accessDays, maxQuantity,
-                    maxProducts, nameRequired, phoneRequired);
+                    maxProducts, nameRequired, phoneRequired, cashEnabled,
+                    cashNote == null || cashNote.isBlank() ? null : cashNote.strip());
         }
     }
 
@@ -62,7 +65,7 @@ class OrderSettingsController {
 
     @GetMapping("/orders")
     @PreAuthorize("hasAuthority('settings.read')")
-    @Operation(summary = "Plazos, límites y datos obligatorios de los pedidos")
+    @Operation(summary = "Plazos, límites, datos obligatorios y pago en efectivo de los pedidos")
     OrderSettingsService.View get() {
         return settings.view();
     }

@@ -1,4 +1,4 @@
-import { BrandColors, contrast, themeVariables } from './brand-theme';
+import { BrandColors, HOME_THEME, contrast, homeVariables, themeVariables } from './brand-theme';
 
 const THEME: BrandColors = {
   primaryColor: '#7a1f3d',
@@ -11,6 +11,15 @@ const THEME: BrandColors = {
 };
 
 describe('themeVariables', () => {
+  it('conserva la identidad institucional y reserva el verde del logo para acentos', () => {
+    expect(homeVariables(null)).toEqual({});
+    expect(homeVariables(HOME_THEME)['--sp-font-sans']).toContain('Figtree');
+    const vars = homeVariables({ ...HOME_THEME, primaryColor: '#27A22C', textColor: '#27a22c' });
+    expect(vars['--sp-color-primary']).toBe('#1b7f20');
+    expect(vars['--sp-color-text']).toBe('#1b7f20');
+    expect(vars['--sp-color-accent']).toBe('#27a22c');
+  });
+
   it('conserva los colores elegidos y traduce la letra y las esquinas', () => {
     const variables = themeVariables(THEME);
     expect(variables['--sp-color-primary']).toBe('#7a1f3d');

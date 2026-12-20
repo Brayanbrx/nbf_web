@@ -93,10 +93,8 @@ const RADII = [
           }
         </form>
         <div class="xl:sticky xl:top-6">
-          <h2 class="mb-2 font-semibold">Vista previa</h2>
           <spa-brand-preview
-            [name]="brand.name"
-            [logo]="brand.logo"
+            [brand]="brand"
             [theme]="theme() ?? brand.theme"
             [sections]="brand.sections"
           />

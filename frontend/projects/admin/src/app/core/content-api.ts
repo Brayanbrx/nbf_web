@@ -1,6 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { HomeTheme } from 'shared';
+import { PageSection } from './catalog-api';
 import { ADMIN } from './api';
 
 export interface SettingsValues {
@@ -34,6 +36,14 @@ export interface TextsValues {
 
 export type StoreTexts = TextsValues & { version: number };
 
+export interface HomeView {
+  theme: HomeTheme | null;
+  sections: PageSection[];
+  heroTitle: string;
+  heroText: string;
+  version: number;
+}
+
 export interface ContentPage {
   slug: string;
   title: string;
@@ -46,6 +56,12 @@ export interface ContentPage {
 @Injectable({ providedIn: 'root' })
 export class ContentApi {
   private readonly http = inject(HttpClient);
+
+  updateHome(theme: HomeTheme, sections: object[], version: number) {
+    return firstValueFrom(
+      this.http.put<HomeView>(`${ADMIN}/settings/home`, { theme, sections, version }),
+    );
+  }
 
   updateSettings(values: SettingsValues, version: number) {
     return firstValueFrom(this.http.put<SiteSettings>(`${ADMIN}/settings`, { ...values, version }));

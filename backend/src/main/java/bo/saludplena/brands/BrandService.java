@@ -7,6 +7,7 @@ import bo.saludplena.media.MediaPurpose;
 import bo.saludplena.media.MediaService;
 import bo.saludplena.security.CurrentPrincipal;
 import bo.saludplena.security.SessionPrincipal;
+import bo.saludplena.shared.YoutubeLink;
 import bo.saludplena.shared.slug.SlugRedirects;
 import bo.saludplena.shared.web.ApiException;
 import java.math.BigDecimal;
@@ -113,42 +114,59 @@ class BrandService {
             BrandSection section = sections.get(i);
             String field = "sections[" + i + "].";
             if (seen.merge(section.type(), 1, Integer::sum) > 1
-                    && (section.type() == BrandSection.Type.HERO || section.type() == BrandSection.Type.FEATURED)) {
+                    && section.type().single()) {
                 throw ApiException.invalidField(field + "type", "Solo puede haber una sección de este tipo.");
             }
-            clean.add(cleanSection(section, field));
+            clean.add(cleanSection(id, section, field));
         }
         brand.replaceSections(clean);
         return saved(brand, "brand.sections_updated",
                 Map.of("sections", clean.stream().map(s -> s.type().name()).toList()));
     }
 
-    private BrandSection cleanSection(BrandSection s, String field) {
-        boolean faq = s.type() == BrandSection.Type.FAQ;
-        boolean hero = s.type() == BrandSection.Type.HERO;
-        boolean withImage = hero || s.type() == BrandSection.Type.STORY;
-        if (withImage) {
+    private BrandSection cleanSection(UUID brandId, BrandSection s, String field) {
+        BrandSection.Type type = s.type();
+        boolean list = type.base() == BrandSection.Type.FAQ;
+        boolean banner = type == BrandSection.Type.HERO || type == BrandSection.Type.BANNER;
+        boolean video = type == BrandSection.Type.VIDEO;
+        boolean spotlight = type == BrandSection.Type.SPOTLIGHT;
+        boolean titled = banner || video || type == BrandSection.Type.STORY;
+        boolean withImage = titled || spotlight;
+        if (titled || type == BrandSection.Type.CONTACT || (list && type != BrandSection.Type.FAQ)) {
             require(s.title(), field + "title");
         }
-        if (s.type() == BrandSection.Type.STORY) {
+        if (type == BrandSection.Type.STORY) {
             require(s.body(), field + "body");
         }
-        if (faq && s.items().isEmpty()) {
-            throw ApiException.invalidField(field + "items", "Añade al menos una pregunta.");
+        if (list && s.items().isEmpty()) {
+            throw ApiException.invalidField(field + "items", "Añade al menos un elemento.");
+        }
+        String videoUrl = video ? videoUrl(s.videoUrl(), field + "videoUrl") : null;
+        String product = spotlight ? blankToNull(s.productSlug()) : null;
+        if (product != null && !products.has(brandId, product)) {
+            throw ApiException.invalidField(field + "productSlug", "Elige un producto de esta marca.");
         }
         UUID desktop = withImage ? s.desktopImageId() : null;
-        UUID mobile = hero ? s.mobileImageId() : null;
+        UUID mobile = banner ? s.mobileImageId() : null;
         media.requirePurpose(desktop, MediaPurpose.BANNER_DESKTOP, field + "desktopImageId");
         media.requirePurpose(mobile, MediaPurpose.BANNER_MOBILE, field + "mobileImageId");
-        if (desktop != null || mobile != null) {
+        // La carátula del video es decorativa: el botón ya dice qué se reproduce.
+        if (!video && (desktop != null || mobile != null)) {
             require(s.imageAlt(), field + "imageAlt");
         }
-        List<Faq> items = faq
+        List<Faq> items = list || spotlight
                 ? s.items().stream().map(f -> new Faq(f.question().strip(), f.answer().strip())).toList()
                 : List.of();
-        return new BrandSection(s.type(), blankToNull(s.title()), faq ? null : blankToNull(s.body()),
-                hero ? blankToNull(s.buttonLabel()) : null, withImage ? blankToNull(s.imageAlt()) : null,
-                desktop, mobile, items, s.enabled());
+        return new BrandSection(s.type(), blankToNull(s.title()), type == BrandSection.Type.FAQ ? null : blankToNull(s.body()),
+                banner || spotlight || type == BrandSection.Type.CONTACT ? blankToNull(s.buttonLabel()) : null,
+                withImage && !video ? blankToNull(s.imageAlt()) : null,
+                desktop, mobile, items, s.enabled(), videoUrl, product);
+    }
+
+    private static String videoUrl(String link, String field) {
+        require(link, field);
+        return YoutubeLink.canonical(link).orElseThrow(() -> ApiException.invalidField(field,
+                "Pega el enlace de un video de YouTube, no el de un canal o una lista."));
     }
 
     @Transactional

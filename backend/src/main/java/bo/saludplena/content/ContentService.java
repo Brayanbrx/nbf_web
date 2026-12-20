@@ -73,9 +73,15 @@ class ContentService {
         SiteSettings.Values v = current().values();
         List<PageLink> links = pages.findAllSorted().stream().filter(ContentPage::published)
                 .map(p -> new PageLink(p.title(), p.slug())).toList();
+        StoreTexts page = currentTexts();
+        StoreTexts.Values visibleTexts = page.values();
+        if (page.sections().stream().noneMatch(s -> s.enabled() && s.type() == HomeSection.Type.HERO)) {
+            visibleTexts = new StoreTexts.Values(v.siteName(), "", visibleTexts.buyIntro(),
+                    visibleTexts.steps(), visibleTexts.questions());
+        }
         return new PublicSettings(v.siteName(), v.whatsapp(), v.email(), v.city(), v.address(), v.openingHours(),
                 v.about(), v.facebookUrl(), v.instagramUrl(), v.tiktokUrl(), orderRules.rules(), links,
-                !bundles.visible().isEmpty(), currentTexts().values());
+                !bundles.visible().isEmpty(), visibleTexts);
     }
 
     @Transactional

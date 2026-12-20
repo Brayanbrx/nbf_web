@@ -15,7 +15,14 @@ export const SETTINGS: SiteSettings = {
   facebookUrl: null,
   instagramUrl: null,
   tiktokUrl: null,
-  orders: { maxQuantity: 99, maxProducts: 30, nameRequired: false, phoneRequired: false },
+  orders: {
+    maxQuantity: 99,
+    maxProducts: 30,
+    nameRequired: false,
+    phoneRequired: false,
+    cashEnabled: true,
+    cashNote: 'Solo en La Paz.',
+  },
   pages: [],
   bundles: false,
   texts: {

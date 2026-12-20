@@ -1,0 +1,326 @@
+<div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+  <h2 class="text-lg font-semibold">Estructura de la página</h2>
+  <span class="text-sm text-ink-muted">{{ rows().length }} de {{ max() }} secciones</span>
+</div>
+<div
+  cdkDropList
+  [cdkDropListDisabled]="!canEdit() || pending()"
+  (cdkDropListDropped)="move($event.previousIndex, $event.currentIndex)"
+  class="space-y-3"
+>
+  @for (section of rows(); track section; let index = $index) {
+    @let fields = section.controls;
+    @let type = fields.type.value;
+    @let open = active() === section;
+    @let fixed = pinned(section);
+    <section
+      cdkDrag
+      [cdkDragDisabled]="fixed"
+      [cdkDragStartDelay]="{ touch: 150, mouse: 0 }"
+      class="row"
+      [class.selected]="open"
+      [attr.aria-label]="name(type)"
+    >
+      <div class="flex items-center gap-1 p-2">
+        @if (canEdit() && !fixed) {
+          <span
+            cdkDragHandle
+            aria-hidden="true"
+            class="grid size-11 shrink-0 cursor-grab place-items-center text-ink-muted"
+          >
+            <svg width="16" height="22" viewBox="0 0 16 22" fill="currentColor">
+              <path d="M2 2h4v4H2zm8 0h4v4h-4zM2 9h4v4H2zm8 0h4v4h-4zM2 16h4v4H2zm8 0h4v4h-4z" />
+            </svg>
+          </span>
+        }
+        <button
+          type="button"
+          class="toggle flex min-h-11 min-w-0 grow cursor-pointer items-center justify-between gap-2 rounded-brand px-1 text-left"
+          [attr.aria-expanded]="open"
+          (click)="active.set(open ? null : section)"
+        >
+          <span class="min-w-0 [overflow-wrap:anywhere]">
+            <strong class="block font-semibold">{{ name(type) }}</strong>
+            @if (section.invalid && section.touched) {
+              <span class="block text-sm text-danger">Revisa los campos</span>
+            } @else if (!fields.enabled.value) {
+              <span class="text-sm text-ink-muted">Oculta</span>
+            } @else if (fields.title.value) {
+              <span class="block truncate text-sm text-ink-muted">{{ fields.title.value }}</span>
+            }
+          </span>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            class="shrink-0 text-primary"
+            [class.rotate-180]="open"
+            viewBox="0 0 16 16"
+          >
+            <path d="m3 6 5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" />
+          </svg>
+        </button>
+        @if (canEdit() && !fixed && movable() > 1) {
+          <fieldset [disabled]="pending()">
+            <spa-order-buttons
+              [name]="name(type)"
+              [index]="index"
+              [count]="movable()"
+              (moved)="move(index, index + $event)"
+            />
+          </fieldset>
+        }
+      </div>
+      @if (open) {
+        <fieldset
+          class="min-w-0 space-y-4 border-t border-ink/10 p-4"
+          [disabled]="!canEdit() || pending()"
+        >
+          <legend class="sr-only">{{ name(type) }}</legend>
+          <p class="text-sm text-ink-muted">{{ hint(type) }}</p>
+          <label class="flex min-h-11 items-center gap-2">
+            <input type="checkbox" class="size-5 accent-primary" [formControl]="fields.enabled" />
+            Visible en la tienda
+          </label>
+          <sps-text-field
+            label="Título"
+            [optional]="optionalTitle.has(type)"
+            [control]="fields.title"
+          />
+          @if (type !== 'FAQ') {
+            <sps-text-area
+              label="Texto"
+              [optional]="type !== 'STORY' && !(home() && type === 'HERO')"
+              [rows]="type === 'STORY' ? 6 : 3"
+              [control]="fields.body"
+            />
+          }
+          @let banner = type === 'HERO' || type === 'BANNER';
+          @if (type === 'VIDEO') {
+            <sps-text-field
+              label="Enlace de YouTube"
+              hint="En YouTube: Compartir → Copiar enlace. El video debe ser público u oculto. Los Shorts se muestran en vertical."
+              patternError="Pega el enlace de un video de YouTube, no el de un canal o una lista."
+              [control]="fields.videoUrl"
+            />
+          }
+          @if (type === 'SPOTLIGHT') {
+            <div>
+              <label class="field-label" [for]="'producto-' + index">Producto</label>
+              <select
+                class="input"
+                [id]="'producto-' + index"
+                [formControl]="fields.productSlug"
+                [attr.aria-invalid]="fields.productSlug.invalid ? 'true' : null"
+                [attr.aria-describedby]="'producto-ayuda-' + index"
+              >
+                <option value="">El primero de los destacados</option>
+                @for (product of products(); track product.slug) {
+                  <option [value]="product.slug">{{ product.label }}</option>
+                }
+                @if (fields.productSlug.value; as slug) {
+                  @if (!listed(slug)) {
+                    <option [value]="slug">{{ slug }}</option>
+                  }
+                }
+              </select>
+              @if (fields.productSlug.errors?.['server']; as message) {
+                <p class="field-error" [id]="'producto-ayuda-' + index">{{ message }}</p>
+              } @else {
+                <p class="field-hint" [id]="'producto-ayuda-' + index">
+                  El precio se actualiza solo. Si el producto no está publicado, la sección no se
+                  muestra.
+                </p>
+              }
+            </div>
+          }
+          @if (banner || type === 'CONTACT' || type === 'SPOTLIGHT') {
+            <sps-text-field
+              label="Texto del botón"
+              [optional]="true"
+              [control]="fields.buttonLabel"
+              [hint]="
+                banner
+                  ? home()
+                    ? 'Abre el catálogo completo. Por defecto, «Ver productos».'
+                    : 'Abre el catálogo de la marca. Por defecto, «Ver productos».'
+                  : type === 'SPOTLIGHT'
+                    ? 'Abre la ficha del producto. Por defecto, «Ver producto».'
+                    : 'Si falta el número de WhatsApp, se mostrará «Ver contacto».'
+              "
+            />
+          }
+          @if (banner || type === 'STORY' || type === 'SPOTLIGHT' || type === 'VIDEO') {
+            <spa-image-field
+              [label]="
+                banner
+                  ? 'Banner para computadora'
+                  : type === 'VIDEO'
+                    ? 'Carátula propia'
+                    : type === 'SPOTLIGHT'
+                      ? 'Imagen en lugar de la foto del producto'
+                      : 'Imagen'
+              "
+              [purpose]="imagePurpose()"
+              [optional]="true"
+              [control]="fields.desktopImageId"
+            />
+            @if (banner) {
+              <spa-image-field
+                label="Banner para celular"
+                purpose="BANNER_MOBILE"
+                [optional]="true"
+                [control]="fields.mobileImageId"
+              />
+            }
+            @if (type !== 'VIDEO') {
+              <sps-text-field
+                label="Descripción de la imagen"
+                hint="Para quien no puede verla. Obligatoria si hay imagen."
+                [control]="fields.imageAlt"
+              />
+            }
+          }
+          @if (styled()) {
+            @if (type === 'STORY' && fields.desktopImageId.value) {
+              <label class="flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  class="size-5 accent-primary"
+                  [formControl]="fields.imageRight"
+                />
+                Imagen a la derecha en pantallas grandes
+              </label>
+            }
+            <div>
+              <label class="field-label" [for]="'fondo-' + index">Fondo</label>
+              <select class="input" [id]="'fondo-' + index" [formControl]="fields.background">
+                <option value="">Automático</option>
+                <option value="PLAIN">El de la página</option>
+                <option value="SOFT">Tono suave de la marca</option>
+                <option value="BRAND">Color principal de la marca</option>
+              </select>
+            </div>
+          }
+          @if (lists[type]; as list) {
+            @for (item of fields.items.controls; track item; let number = $index) {
+              <div
+                class="space-y-3 rounded-brand bg-surface-alt p-3"
+                role="group"
+                [attr.aria-label]="list.label + ' ' + (number + 1)"
+              >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-semibold first-letter:uppercase"
+                    >{{ list.label }} {{ number + 1 }}</span
+                  >
+                  @if (fields.items.length > 1) {
+                    <spa-order-buttons
+                      [name]="list.label + ' ' + (number + 1)"
+                      [index]="number"
+                      [count]="fields.items.length"
+                      (moved)="moveItem(section, number, number + $event)"
+                    />
+                  }
+                </div>
+                <sps-text-field [label]="list.title" [control]="item.controls.question" />
+                <sps-text-area [label]="list.body" [control]="item.controls.answer" />
+                @if (fields.items.length > 1 || optionalList.has(type)) {
+                  <button type="button" class="btn-link" (click)="removeItem(section, number)">
+                    Quitar {{ list.label }} {{ number + 1 }}
+                  </button>
+                }
+              </div>
+            }
+            <button
+              type="button"
+              class="btn btn-secondary"
+              [disabled]="fields.items.length >= 30"
+              (click)="addItem(section)"
+            >
+              Añadir {{ list.label }}
+            </button>
+          }
+          @if (canEdit()) {
+            <div class="flex flex-wrap justify-between gap-x-4 border-t border-ink/10 pt-2">
+              @if (!single(type) && rows().length < max()) {
+                <button type="button" class="btn-link" (click)="duplicate(index, section)">
+                  Duplicar sección
+                </button>
+              }
+              <button type="button" class="btn-link text-danger" (click)="remove(index, section)">
+                Quitar sección
+              </button>
+            </div>
+          }
+        </fieldset>
+      }
+    </section>
+  } @empty {
+    <ng-content select="[empty]" />
+  }
+</div>
+@if (canEdit()) {
+  <fieldset [disabled]="pending()" class="mt-4 min-w-0">
+    @if (rows().length && rows().length < max()) {
+      <button
+        type="button"
+        class="btn btn-secondary w-full border-dashed text-primary"
+        [attr.aria-expanded]="browsing()"
+        (click)="browsing.set(!browsing())"
+      >
+        {{ browsing() ? 'Cerrar biblioteca' : '+ Añadir sección' }}
+      </button>
+    }
+    @if (rows().length < max() && (browsing() || !rows().length)) {
+      <h3 class="my-3 font-semibold">Añadir sección</h3>
+      <div class="library">
+        @for (type of available(); track type) {
+          <button
+            type="button"
+            class="choice"
+            [attr.aria-label]="'Añadir ' + name(type)"
+            (click)="add(type)"
+          >
+            <svg
+              width="32"
+              height="24"
+              viewBox="0 0 32 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path [attr.d]="library[type].icon" />
+            </svg>
+            <strong class="font-semibold">{{ name(type) }}</strong>
+            <span class="text-sm text-ink-muted">{{ hint(type) }}</span>
+          </button>
+        }
+      </div>
+    }
+    @if (note() && rows().length) {
+      <p class="mt-3 text-sm text-ink-muted">{{ note() }}</p>
+    }
+  </fieldset>
+}
+<ng-content />
+<div class="actions">
+  @if (removed(); as last) {
+    <div class="flex w-full flex-wrap items-center justify-between text-sm" role="status">
+      <span>Quitaste «{{ name(last.value.type) }}».</span>
+      <button type="button" class="btn-link" [disabled]="pending()" (click)="undoRemove()">
+        Deshacer
+      </button>
+    </div>
+  }
+  <button type="button" class="btn btn-secondary px-3 text-sm" (click)="previewed.emit()">
+    Vista previa
+  </button>
+  @if (canEdit()) {
+    <button class="btn btn-primary px-3 text-sm" [disabled]="pending() || !dirty()">
+      {{ pending() ? 'Guardando…' : saveLabel() }}
+    </button>
+  }
+</div>

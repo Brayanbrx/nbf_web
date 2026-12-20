@@ -14,6 +14,9 @@ public interface BrandProducts {
     /** Qué precio en bolivianos tendría cada producto con ese tipo de cambio. Rechaza los que no son válidos. */
     List<PriceChange> pricesAt(UUID brandId, BigDecimal exchangeRate);
 
+    /** Si la marca tiene un producto sin archivar con esa dirección, aunque siga en borrador. */
+    boolean has(UUID brandId, String slug);
+
     /** Recalcula los precios en la transacción actual y devuelve cuántos cambiaron. */
     int applyExchangeRate(UUID brandId, BigDecimal exchangeRate);
 }

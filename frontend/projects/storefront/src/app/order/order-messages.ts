@@ -38,6 +38,10 @@ function orderText(siteName: string, order: OrderDetail, withParts: boolean): st
 export const receiptMessage = (reference: string, total: string) =>
   `Hola, pagué el pedido ${reference} por ${formatBs(total)}. Les envío el comprobante.`;
 
+/** El vendedor responde dónde y cuándo recibe el dinero. */
+export const cashMessage = (reference: string, total: string) =>
+  `Hola, quiero pagar en efectivo el pedido ${reference}: ${formatBs(total)}. ¿Dónde y cuándo puedo hacerlo?`;
+
 export const questionMessage = (reference: string) =>
   `Hola, tengo una consulta sobre mi pedido ${reference}.`;
 

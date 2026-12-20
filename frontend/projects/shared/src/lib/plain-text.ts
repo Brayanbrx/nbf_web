@@ -4,7 +4,7 @@ export type TextBlock =
   { type: 'heading' | 'paragraph'; text: string } | { type: 'list'; items: string[] };
 
 /**
- * Texto que escribe el personal: «## » abre un apartado, «- » un punto de lista y una línea en blanco separa
+ * Texto que escribe el personal: «## » abre un apartado, «- » o «• » un punto de lista y una línea en blanco separa
  * párrafos. No admite HTML: lo que se escriba se muestra tal cual.
  */
 export function parsePlainText(source: string): TextBlock[] {
@@ -15,7 +15,7 @@ export function parsePlainText(source: string): TextBlock[] {
     if (line.startsWith('## ')) {
       blocks.push({ type: 'heading', text: line.slice(3).trim() });
       open = false;
-    } else if (line.startsWith('- ')) {
+    } else if (/^[-•] /.test(line)) {
       const item = line.slice(2).trim();
       if (open && last?.type === 'list') {
         last.items.push(item);

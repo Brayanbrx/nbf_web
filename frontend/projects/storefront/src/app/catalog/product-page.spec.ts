@@ -2,6 +2,7 @@ import { DOCUMENT } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
+import { LandingSection } from 'shared';
 import { SITE_ORIGIN } from '../core/site-origin';
 import { ProductDetail } from './catalog-api';
 import { ProductData } from './catalog.resolvers';
@@ -37,8 +38,21 @@ const PRODUCT: ProductDetail = {
   warnings: null,
   allergens: null,
   images: [photo('a'), photo('b')],
+  summary: null,
+  sections: [],
   related: [],
 };
+
+const section = (changes: Partial<LandingSection>): LandingSection => ({
+  type: 'STORY',
+  title: null,
+  body: null,
+  buttonLabel: null,
+  imageAlt: null,
+  desktopImage: null,
+  items: [],
+  ...changes,
+});
 
 describe('ProductPage', () => {
   async function render(data: ProductData | null) {
@@ -66,6 +80,55 @@ describe('ProductPage', () => {
     expect(element.textContent).toContain('A pedido');
     expect([...element.querySelectorAll('h2')].map((h) => h.textContent)).toEqual(['Descripción']);
     expect(element.querySelector('section b')).toBeNull();
+  });
+
+  it('ordena la página: descripción, secciones, datos del envase y preguntas', async () => {
+    const { element } = await render({
+      product: {
+        ...PRODUCT,
+        summary: 'Una frase',
+        description: 'Primera.\n\n- Uno\n- Dos',
+        warnings: 'Cuidado',
+        sections: [
+          section({ title: 'Origen', body: 'Texto' }),
+          section({
+            type: 'VIDEO',
+            title: 'Sin enlace',
+            videoUrl: 'https://www.youtube.com/@canal',
+          }),
+          section({
+            type: 'VIDEO',
+            title: 'Míralo',
+            videoUrl: 'https://www.youtube.com/watch?v=aB3_-xYz901',
+          }),
+          section({ type: 'FAQ', items: [{ question: '¿Uno?', answer: 'Dos' }] }),
+        ],
+      },
+    });
+    expect([...element.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([
+      'Descripción',
+      'Origen',
+      'Míralo',
+      'Advertencias',
+      'Preguntas frecuentes',
+    ]);
+    expect(element.querySelector('[data-testid=summary]')!.textContent).toContain('Una frase');
+    expect(element.querySelectorAll('sps-plain-text li')).toHaveLength(2);
+    expect(element.querySelector('iframe')).toBeNull();
+  });
+
+  it('la barra de compra agrega una unidad y lleva al carrito; agotado, no aparece', async () => {
+    const { element, fixture } = await render({ product: PRODUCT });
+    const bar = () => element.querySelector('aside');
+    bar()!.querySelector('button')!.click();
+    await fixture.whenStable();
+    expect(bar()!.textContent).toContain('Agregado a tu carrito.');
+    expect(bar()!.querySelector('a')!.getAttribute('href')).toBe('/carrito');
+    fixture.componentRef.setInput('data', {
+      product: { ...PRODUCT, availability: 'OUT_OF_STOCK' },
+    });
+    await fixture.whenStable();
+    expect(bar()).toBeNull();
   });
 
   it('cambia de foto y vuelve a la principal al abrir otro producto', async () => {

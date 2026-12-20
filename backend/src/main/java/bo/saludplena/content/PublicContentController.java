@@ -14,8 +14,17 @@ class PublicContentController {
 
     private final ContentService content;
 
-    PublicContentController(ContentService content) {
+    private final HomeService home;
+
+    PublicContentController(ContentService content, HomeService home) {
+        this.home = home;
         this.content = content;
+    }
+
+    @GetMapping("/home")
+    @Operation(summary = "Aspecto y secciones visibles de la página de inicio")
+    HomeService.PublicHome home() {
+        return home.published();
     }
 
     @GetMapping("/settings")

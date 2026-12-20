@@ -1,6 +1,10 @@
 package bo.saludplena.content;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Embeddable;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
@@ -9,6 +13,7 @@ import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -37,6 +42,13 @@ class StoreTexts {
     private Short id;
     @Embedded
     private Values values;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "home_theme")
+    private HomeTheme theme;
+    @ElementCollection
+    @CollectionTable(name = "home_sections", joinColumns = @JoinColumn(name = "texts_id"))
+    @OrderColumn(name = "sort_order")
+    private List<HomeSection> sections = new ArrayList<>();
     @Version
     private Integer version;
     @Column(name = "updated_at")
@@ -56,6 +68,21 @@ class StoreTexts {
 
     Values values() {
         return values;
+    }
+
+    HomeTheme theme() {
+        return theme;
+    }
+
+    List<HomeSection> sections() {
+        return List.copyOf(sections);
+    }
+
+    void layout(HomeTheme theme, List<HomeSection> layout) {
+        this.theme = theme;
+        sections.clear();
+        sections.addAll(layout);
+        touch();
     }
 
     int version() {

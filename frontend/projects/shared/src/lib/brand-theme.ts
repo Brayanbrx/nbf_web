@@ -30,11 +30,44 @@ const DARK_TEXT = '#1a2433';
 /** WCAG AA para texto normal. */
 const AA = 4.5;
 
-/**
- * Variables CSS que visten un contenedor con una marca. El panel solo pide cinco colores: los demás tonos se
- * calculan aquí, buscando que el texto se lea aunque los colores elegidos no sean los ideales.
- */
-export function themeVariables(theme: BrandColors): Record<string, string> {
+/** En el inicio también se puede conservar la letra institucional. */
+export type HomeTheme = Omit<BrandColors, 'font'> & { font: BrandFont | 'FIGTREE' };
+
+export const HOME_THEME: HomeTheme = {
+  primaryColor: '#0053a6',
+  secondaryColor: '#27a22c',
+  accentColor: '#27a22c',
+  backgroundColor: '#ffffff',
+  textColor: '#1a2433',
+  font: 'FIGTREE',
+  radius: 'MEDIUM',
+};
+
+export function homeVariables(theme: HomeTheme | null): Record<string, string> {
+  if (!theme) return {};
+  const readable = (color: string) => (color.toLowerCase() === '#27a22c' ? '#1b7f20' : color);
+  const vars = themeVariables({
+    ...theme,
+    primaryColor: readable(theme.primaryColor),
+    textColor: readable(theme.textColor),
+  });
+  if (
+    theme.primaryColor.toLowerCase() === HOME_THEME.primaryColor &&
+    theme.secondaryColor.toLowerCase() === HOME_THEME.secondaryColor &&
+    theme.backgroundColor.toLowerCase() === HOME_THEME.backgroundColor &&
+    theme.textColor.toLowerCase() === HOME_THEME.textColor
+  ) {
+    return {
+      '--sp-font-sans': vars['--sp-font-sans'],
+      '--sp-radius': vars['--sp-radius'],
+      '--sp-color-accent': theme.accentColor,
+    };
+  }
+  return vars;
+}
+
+/** Los demás tonos se calculan a partir de los cinco colores elegidos en el panel. */
+export function themeVariables(theme: HomeTheme): Record<string, string> {
   const { primaryColor: primary, secondaryColor: secondary, backgroundColor: background } = theme;
   const text = theme.textColor;
   const surfaceAlt = mix(background, text, 0.04);
@@ -61,7 +94,8 @@ export function themeVariables(theme: BrandColors): Record<string, string> {
     '--sp-color-danger': dark ? '#ffa99f' : '#b42318',
     '--sp-color-warning': dark ? '#ffc078' : '#b54708',
     '--sp-radius': RADII[theme.radius],
-    '--sp-font-sans': FONTS[theme.font],
+    '--sp-font-sans':
+      theme.font === 'FIGTREE' ? "'Figtree', system-ui, sans-serif" : FONTS[theme.font],
   };
 }
 

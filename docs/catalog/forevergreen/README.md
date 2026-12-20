@@ -1,6 +1,6 @@
 # ForeverGreen (New Gen) — primera marca
 
-**Estado:** confirmada como primera marca (D-10) el 2026-12-17. Desde el 2026-12-19, la marca y sus 3 productos están cargados como **borrador** en desarrollo ([F11](../../phases/F11.md)). Para publicarla faltan el logo, las fotos, los textos y la autorización (D-63).
+**Estado:** confirmada como primera marca (D-10) el 2026-12-17. El responsable la publicó en su instalación local el 2026-12-20, con su logo y sus fotos. Ese día se cargaron la página de la marca y las fichas de los 3 productos, que el responsable publicó ([contenido cargado](#contenido-cargado--2026-12-20)).
 
 **Decisiones del responsable (2026-12-17):** la tienda muestra **solo el precio público**; la lista de agosto 2026 y el tipo de cambio 9,80 están **vigentes**; los precios y el tipo de cambio de la marca deben poder **modificarse desde el panel** cuando sea necesario ([ADR-0007](../../adr/0007-precios-en-bs-con-origen-usd.md)).
 
@@ -60,9 +60,28 @@ Cálculo exacto con `Decimal`. En la aplicación, el precio en Bs lo calcula el 
 
 Si ForeverGreen tiene códigos oficiales de producto, se usan esos en vez de los propuestos. Las líneas de la marca ("Bandas de Poder", "Tecnología TransArmor") se muestran en su landing y no se convierten en categorías globales, que son compartidas entre marcas.
 
-## Contenido que falta por producto
+## Contenido cargado — 2026-12-20
 
-Fotos oficiales en buena resolución, descripción, ingredientes/composición, modo de uso, advertencias, alérgenos y contenido neto exacto. **No se redactan descripciones inventadas.** Lo ideal es el material de marketing aprobado por ForeverGreen.
+Textos redactados para la tienda a partir del sitio de la marca para Bolivia: [AIM](https://fgnewgen.org/bo/aim), [FrequenSea PRO](https://fgnewgen.org/bo/frequensea), [PowerStrips](https://fgnewgen.org/bo/powerstrips) y [fitoplancton marino](https://fgnewgen.org/bo/fitoplancton-marino). No se prometen efectos sobre enfermedades.
+
+| Código | Cambios además de los textos |
+| --- | --- |
+| `FG-FSP-1` | Presentación «Polvo» en vez de «Bebida». 28 sobres individuales. Objetivos: Energía y Digestión |
+| `FG-AIM-1` | Nombre «AIM Transfer Factor», dirección `aim-transfer-factor`. 56 cápsulas en 4 blísteres de 14, lo que aclara el «4 blíster de 56» de la lista. Objetivo: Defensas |
+| `FG-PS-1` | 15 bandas. Sin objetivo: ninguno de los actuales corresponde sin sugerir un efecto médico |
+
+La página tiene 10 secciones: portada, destacados, un producto protagonista para FrequenSeaPRO, otro para AIM y otro para PowerStrips, historia, razones, pasos de compra, preguntas y contacto. Aún no tiene video: falta el enlace del responsable. Los banners se compusieron con las fotos subidas por el responsable. La ilustración de microalgas es propia.
+
+Las 3 fichas tienen frase destacada, descripción nueva y una página de 5 secciones: texto con imagen, cifras, características, pasos y 7 preguntas frecuentes. Tampoco tienen video todavía.
+
+La carga se hizo en la base de desarrollo, no desde el panel, con las mismas reglas de imágenes y un respaldo antes de cada carga (`saludplena-20261220-151502-067f45c9.zip`, `saludplena-20261220-153348-145d6efe.zip` y `saludplena-20261220-165927-b1c9d7b4.zip`). En la auditoría figura como «carga local».
+
+### Por confirmar con el envase
+
+- **AIM:** la cantidad diaria. El sitio oficial no la indica y la ficha remite al envase.
+- **FrequenSeaPRO:** la lista completa de ingredientes y los alérgenos. El sitio solo informa los principales.
+- **PowerStrips:** los alérgenos.
+- **Advertencias:** las de embarazo, medicamentos, niños y conservación son precauciones generales. El límite de 48 horas, la piel lastimada, la dermatitis y los bebés provienen de textos de la marca y de vendedores vistos en resultados de búsqueda, no de la etiqueta.
 
 ## Identidad visual
 

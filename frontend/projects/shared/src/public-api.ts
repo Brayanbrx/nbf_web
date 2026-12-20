@@ -15,3 +15,7 @@ export * from './lib/plain-text';
 export * from './lib/system-status.service';
 export * from './lib/ui/modal';
 export * from './lib/ui/picture';
+export * from './lib/brand-sections';
+export * from './lib/ui/landing-block';
+export * from './lib/youtube';
+export * from './lib/ui/home-layout';

@@ -9,7 +9,10 @@ import { ProductCard } from './catalog-api';
   imports: [RouterLink, Picture, AvailabilityLabel],
   host: { class: 'block' },
   template: `
-    <ul class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
+    <ul
+      class="grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 md:grid-cols-3"
+      [class.xl:grid-cols-4]="!fill() || products().length !== 3"
+    >
       @for (product of products(); track product.slug; let index = $index) {
         <li class="group relative flex flex-col">
           <div
@@ -49,5 +52,7 @@ export class ProductGrid {
   readonly products = input.required<ProductCard[]>();
   /** Cuántas fotos se ven sin desplazar: esas se cargan de inmediato. */
   readonly eager = input(0);
+  /** Con tres productos, ocupan toda la fila en vez de dejar un hueco. */
+  readonly fill = input(false);
   protected readonly bs = formatBs;
 }

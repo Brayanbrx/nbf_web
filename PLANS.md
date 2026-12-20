@@ -19,10 +19,20 @@ Estado global del proyecto. Documento maestro: [Plan Salud Plena v4.0](Plan%20Sa
 | F8 | Excel, configuración, analítica y clientes (v0.8.0) | `DONE` (2026-12-19; por confirmar la CI en verde) | [F08.md](docs/phases/F08.md) |
 | F9 | Respaldo, restauración y operación (v0.9.0) | `DONE` (2026-12-19; por confirmar la CI en verde; la copia externa se configura al desplegar) | [F09.md](docs/phases/F09.md) |
 | F10 | Endurecimiento, staging y lanzamiento (v1.0.0) | `BLOCKED` (en espera: el responsable decidió no desplegar aún; lo que no necesita servidor está hecho y ensayado el 2026-12-19; faltan servidor, dominio, SMTP, datos del negocio y aprobación) | [F10.md](docs/phases/F10.md) |
-| F11 | Segunda marca (v1.1.0) | `DONE` (2026-12-19, con marcas de demostración; ForeverGreen en borrador; por confirmar la CI en verde) | [F11.md](docs/phases/F11.md) |
+| F11 | Segunda marca (v1.1.0) | `DONE` (2026-12-19, con marcas de demostración; ForeverGreen publicada en local; por confirmar la CI en verde) | [F11.md](docs/phases/F11.md) |
 | F12 | Combos y evolución V2 (v2.0.0 inicial) | `DONE` (2026-12-19; por confirmar la CI en verde) | [F12.md](docs/phases/F12.md) |
 
 ## Qué sigue
+
+**Página de inicio editable (2026-12-20, en revisión local).** En el panel, «Página de inicio» permite ordenar, ocultar y añadir secciones, configurar el aspecto y probar la portada antes de guardar. [Uso y pruebas](docs/phases/F05.md#editor-de-la-página-de-inicio--2026-12-20).
+
+**Editor de marcas (2026-12-20, en revisión local).** Se amplió a 13 tipos de sección, entre ellos video de YouTube, con vista previa adaptable, plantilla inicial y ordenación táctil. [Uso, alcance y pruebas](docs/phases/F05.md#ampliación-del-editor-de-marcas--2026-12-20). Se mantienen los estados de las fases y la espera de F10.
+
+**Página de producto (2026-12-20, en revisión local).** Frase destacada, secciones, videos y preguntas frecuentes editables en cada producto. [Uso y pruebas](docs/phases/F05.md#página-de-producto-editable--2026-12-20).
+
+**Pago en efectivo (2026-12-20).** Además del QR, configurable en Ajustes. En revisión local: [F07](docs/phases/F07.md#pago-en-efectivo--2026-12-20) y [ADR-0013](docs/adr/0013-pago-en-efectivo.md).
+
+**ForeverGreen (2026-12-20).** Página de la marca y fichas de los 3 productos cargadas y publicadas en local. [Contenido y datos por confirmar](docs/catalog/forevergreen/README.md#contenido-cargado--2026-12-20).
 
 La [guía para trabajar en local](docs/LOCAL.md) reúne los accesos del panel y la comprobación de un respaldo antes del traslado. F10 permanece en espera.
 
@@ -61,7 +71,7 @@ Gate aprobado (D-01, D-51, D-54). F1 iniciada el 2026-12-17, tras la subida del 
 - [docs/phases/F08.md](docs/phases/F08.md): indicadores del panel, Excel, configuración y clientes
 - [docs/phases/F09.md](docs/phases/F09.md): respaldos, restauración y avisos; gate y evidencia
 - [docs/phases/F10.md](docs/phases/F10.md): endurecimiento, ensayo de lanzamiento y lo que falta para abrir
-- [docs/phases/F11.md](docs/phases/F11.md): segunda marca, ForeverGreen en borrador y problemas de reutilización
+- [docs/phases/F11.md](docs/phases/F11.md): segunda marca, ForeverGreen y problemas de reutilización
 - [docs/phases/F12.md](docs/phases/F12.md): combos, evidencia y lo que sigue en V2
 - [docs/OPERATIONS.md](docs/OPERATIONS.md): operación diaria, puesta en marcha, despliegue y baja de cuentas
 - [docs/BACKUP_RECOVERY.md](docs/BACKUP_RECOVERY.md): respaldos, restauración y guía de incidentes

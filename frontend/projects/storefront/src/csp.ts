@@ -17,7 +17,9 @@ export function contentSecurityPolicy(html: string): string {
     "default-src 'self'",
     ["script-src 'self'", ...new Set(hashes)].join(' '),
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob:",
+    // Carátula y reproductor de los videos de marca; el reproductor se carga solo al pulsarlo.
+    "img-src 'self' data: blob: https://i.ytimg.com",
+    'frame-src https://www.youtube-nocookie.com',
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

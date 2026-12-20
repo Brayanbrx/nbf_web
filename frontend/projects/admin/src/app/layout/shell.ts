@@ -16,6 +16,7 @@ const MENU: MenuItem[] = [
   { path: '/', label: 'Inicio' },
   { path: '/pedidos', label: 'Pedidos', permission: 'orders.read' },
   { path: '/clientes', label: 'Clientes', permission: 'customers.read' },
+  { path: '/pagina-de-inicio', label: 'Página de inicio', permission: 'settings.read' },
   { path: '/marcas', label: 'Marcas', permission: 'brands.read' },
   { path: '/productos', label: 'Productos', permission: 'products.read' },
   { path: '/combos', label: 'Combos', permission: 'bundles.read' },
@@ -37,11 +38,12 @@ const MENU: MenuItem[] = [
     <a href="#contenido" class="sr-only focus:not-sr-only" (click)="focusContent($event)"
       >Saltar al contenido</a
     >
+    <!-- En pantallas anchas el menú queda fijo y se desplaza solo: no alarga las páginas cortas. -->
     <div class="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
       <header
-        class="border-b border-ink/10 bg-surface px-4 py-3 lg:border-r lg:border-b-0 lg:px-5 lg:py-6"
+        class="border-b border-ink/10 bg-surface px-4 py-3 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:border-b-0 lg:px-3 lg:pt-5 lg:pb-3"
       >
-        <div class="flex items-center justify-between lg:block">
+        <div class="flex items-center justify-between lg:block lg:shrink-0 lg:px-2">
           <a routerLink="/" class="inline-block">
             <img
               src="brand/logo-horizontal.svg"
@@ -61,17 +63,26 @@ const MENU: MenuItem[] = [
             Menú
           </button>
         </div>
-        <div id="menu" class="mt-4 lg:mt-8 lg:block" [class.hidden]="!menuOpen()">
-          <nav aria-label="Panel">
-            <ul class="space-y-1">
+        <div
+          id="menu"
+          class="mt-4 lg:mt-5 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col"
+          [class.hidden]="!menuOpen()"
+        >
+          <nav
+            aria-label="Panel"
+            class="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain lg:p-1"
+          >
+            <ul class="space-y-1 lg:pointer-fine:space-y-0.5">
               @for (item of menu(); track item.path) {
                 <li>
                   <a
+                    #link
                     [routerLink]="item.path"
                     routerLinkActive="bg-primary-soft font-medium text-primary"
                     [routerLinkActiveOptions]="{ exact: item.path === '/' }"
                     ariaCurrentWhenActive="page"
-                    class="flex min-h-11 items-center rounded-brand px-3 hover:bg-surface-alt"
+                    (isActiveChange)="$event && link.scrollIntoView?.({ block: 'nearest' })"
+                    class="flex min-h-11 items-center rounded-brand px-3 hover:bg-surface-alt lg:pointer-fine:min-h-9"
                   >
                     {{ item.label }}
                   </a>
@@ -79,20 +90,20 @@ const MENU: MenuItem[] = [
               }
             </ul>
           </nav>
-          <div class="mt-6 border-t border-ink/10 pt-4 text-sm">
+          <div class="mt-6 border-t border-ink/10 pt-4 text-sm lg:mx-1 lg:mt-2 lg:shrink-0 lg:pt-3">
             <p class="px-3 font-medium" data-testid="current-user">
               {{ session.profile()?.fullName }}
             </p>
             <p class="px-3 text-ink-muted">{{ session.profile()?.roleName }}</p>
             <a
               routerLink="/mi-contrasena"
-              class="mt-2 flex min-h-11 items-center rounded-brand px-3 hover:bg-surface-alt"
+              class="mt-2 flex min-h-11 items-center rounded-brand px-3 hover:bg-surface-alt lg:pointer-fine:mt-1 lg:pointer-fine:min-h-9"
             >
               Cambiar mi contraseña
             </a>
             <button
               type="button"
-              class="flex min-h-11 w-full cursor-pointer items-center rounded-brand px-3 text-left hover:bg-surface-alt"
+              class="flex min-h-11 w-full cursor-pointer items-center rounded-brand px-3 text-left hover:bg-surface-alt lg:pointer-fine:min-h-9"
               [disabled]="leaving.pending()"
               (click)="logout()"
             >

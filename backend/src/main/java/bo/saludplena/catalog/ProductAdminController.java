@@ -74,6 +74,36 @@ class ProductAdminController {
         }
     }
 
+    record ItemRequest(@NotBlank @Size(max = 200) String question, @NotBlank @Size(max = 2000) String answer) {
+    }
+
+    record SectionRequest(
+            @NotNull ProductSection.Type type,
+            @Size(max = 120) String title,
+            @Size(max = 4000) String body,
+            @Size(max = 40) String buttonLabel,
+            UUID desktopImageId,
+            @Size(max = 200) String imageAlt,
+            Boolean imageRight,
+            @Size(max = 30) List<@NotNull @Valid ItemRequest> items,
+            @Size(max = 300) String videoUrl,
+            ProductSection.Background background,
+            @NotNull Boolean enabled) {
+
+        ProductSection toSection() {
+            return new ProductSection(type, title, body, buttonLabel, desktopImageId, imageAlt,
+                    Boolean.TRUE.equals(imageRight), items == null ? List.of()
+                            : items.stream().map(i -> new ProductSection.Item(i.question(), i.answer())).toList(),
+                    videoUrl, background, enabled);
+        }
+    }
+
+    record UpdatePageRequest(
+            @Size(max = 200) String summary,
+            @NotNull @Size(max = 15) List<@NotNull @Valid SectionRequest> sections,
+            @NotNull Integer version) {
+    }
+
     record ChangePriceRequest(
             @NotNull @Digits(integer = 7, fraction = 2, message = PRICE_MESSAGE)
             @DecimalMin(value = "0.01", message = PRICE_MESSAGE) BigDecimal basePrice,
@@ -135,6 +165,14 @@ class ProductAdminController {
     @Operation(summary = "Editar datos, disponibilidad, objetivos y fotos; la primera foto es la principal")
     ProductViews.Detail update(@PathVariable UUID id, @Valid @RequestBody UpdateProductRequest body) {
         return products.update(id, body.toContent(), body.version());
+    }
+
+    @PutMapping("/products/{id}/page")
+    @PreAuthorize("hasAuthority('products.update')")
+    @Operation(summary = "Reemplazar la frase destacada y las secciones de la ficha; las preguntas van al final")
+    ProductViews.Detail updatePage(@PathVariable UUID id, @Valid @RequestBody UpdatePageRequest body) {
+        return products.updatePage(id, body.summary(),
+                body.sections().stream().map(SectionRequest::toSection).toList(), body.version());
     }
 
     @PatchMapping("/products/{id}/price")

@@ -123,6 +123,67 @@ class ProductIT extends ProductApiTest {
         assertField(edit(item, Map.of("categoryId", category("Cat " + unique(), null))), "images");
     }
 
+    private Result page(Item item, String summary, List<Map<String, Object>> sections) {
+        return panel.put(item.path("/page"), Map.of("summary", summary, "sections", sections, "version", version(item)));
+    }
+
+    @Test
+    void thePageKeepsItsSectionsInOrderWithTheQuestionsLast() {
+        Item item = published(publishedBrand(), "Producto", "10", category("Cat " + unique(), null), Map.of());
+        Object qa = List.of(Map.of("question", " ¿Uno? ", "answer", "Dos"));
+        Map<String, Object> faq = Map.of("type", "FAQ", "enabled", true, "items", qa, "body", "No se usa");
+        String image = photo();
+        Map<String, Object> story = Map.of("type", "STORY", "enabled", true, "title", "<b>Origen</b>", "body", "Texto",
+                "desktopImageId", image, "imageAlt", "Una foto", "imageRight", true, "background", "SOFT");
+        Map<String, Object> video = Map.of("type", "VIDEO", "enabled", true, "title", "Míralo", "videoUrl",
+                "https://youtu.be/aB3_-xYz901?si=rastreo");
+        Map<String, Object> hidden = Map.of("type", "STATS", "enabled", false, "title", "Cifras", "items", qa);
+
+        Result saved = page(item, " Una frase ", List.of(faq, story, hidden, video)).expect(200);
+        assertThat(saved.<List<String>>json("$.sections[*].type")).containsExactly("STORY", "STATS", "VIDEO", "FAQ");
+        assertThat(saved.<String>json("$.sections[0].desktopImage.id")).isEqualTo(image);
+
+        Result shown = browser().get(PUBLIC + "/" + item.slug()).expect(200);
+        assertThat(shown.<String>json("$.summary")).isEqualTo("Una frase");
+        assertThat(shown.<List<String>>json("$.sections[*].type")).containsExactly("STORY", "VIDEO", "FAQ");
+        assertThat(shown.<Boolean>json("$.sections[0].imageRight")).isTrue();
+        assertThat(shown.<String>json("$.sections[0].background")).isEqualTo("SOFT");
+        assertThat(shown.<List<Object>>json("$.sections[0].desktopImage.sources")).isNotEmpty();
+        assertThat(shown.<String>json("$.sections[1].videoUrl")).isEqualTo("https://www.youtube.com/watch?v=aB3_-xYz901");
+        assertThat(shown.<String>json("$.sections[2].items[0].question")).isEqualTo("¿Uno?");
+        assertThat(shown.<String>json("$.sections[2].body")).isNull();
+
+        // Editar los datos no toca la página, y una foto en uso no se puede borrar.
+        edit(item, Map.of("description", "Otra", "categoryId", category("Cat " + unique(), null),
+                "images", List.of(Map.of("imageId", photo())))).expect(200);
+        assertThat(panel.get(item.path("")).<List<Object>>json("$.sections")).hasSize(4);
+        panel.delete("/api/v1/admin/media/" + image).expect(409);
+
+        page(item, "", List.of()).expect(200);
+        assertThat(browser().get(PUBLIC + "/" + item.slug()).<List<Object>>json("$.sections")).isEmpty();
+    }
+
+    @Test
+    void thePageRejectsIncompleteSections() {
+        Item item = create(brand("BOB", null), "Producto", null);
+        Object qa = List.of(Map.of("question", "a", "answer", "b"));
+        Map<String, Object> faq = Map.of("type", "FAQ", "enabled", true, "items", qa);
+        assertField(page(item, "", List.of(faq, faq)), "sections[1].type");
+        assertField(page(item, "", List.of(Map.of("type", "FAQ", "enabled", true))), "sections[0].items");
+        assertField(page(item, "", List.of(Map.of("type", "STEPS", "enabled", true, "items", qa))), "sections[0].title");
+        assertField(page(item, "", List.of(Map.of("type", "STORY", "enabled", true, "title", "t"))), "sections[0].body");
+        assertField(page(item, "", List.of(Map.of("type", "STORY", "enabled", true, "title", "t", "body", "b",
+                "desktopImageId", photo()))), "sections[0].imageAlt");
+        assertField(page(item, "", List.of(Map.of("type", "STORY", "enabled", true, "title", "t", "body", "b",
+                "desktopImageId", UUID.randomUUID()))), "sections[0].desktopImageId");
+        assertField(page(item, "", List.of(Map.of("type", "VIDEO", "enabled", true, "title", "t", "videoUrl",
+                "https://www.youtube.com/@canal"))), "sections[0].videoUrl");
+        assertField(page(item, "x".repeat(201), List.of()), "summary");
+        ApiClient reader = loggedInAdmin(createUserWith("products.read"));
+        reader.put(item.path("/page"), Map.of("sections", List.of(), "version", 0)).expect(403);
+        panel.put(item.path("/page"), Map.of("sections", List.of(), "version", 99)).expect(409);
+    }
+
     @Test
     void archivedProductsDisappearFromTheStoreButKeepTheirData() {
         Brand brand = publishedBrand();
@@ -261,6 +322,25 @@ class ProductIT extends ProductApiTest {
         panel.put("/api/v1/admin/categories/" + category, disable).expect(200);
         Item another = create(brand("BOB", null), "Otro", null);
         assertField(edit(another, Map.of("categoryId", category)), "categoryId");
+    }
+
+    @Test
+    void aLandingSpotlightOnlyAcceptsProductsOfItsBrand() {
+        Brand brand = publishedBrand();
+        Item own = create(brand, "Propio", "10.00");
+        Item foreign = create(brand("BOB", null), "Ajeno", "10.00");
+        String path = "/api/v1/admin/brands/" + brand.id() + "/sections";
+        panel.put(path, spotlight(brand, foreign)).expect(400, "VALIDATION_ERROR");
+        panel.put(path, spotlight(brand, own)).expect(200);
+        assertThat(browser().get("/api/v1/public/brands/" + brand.slug()).expect(200)
+                .<String>json("$.sections[0].productSlug")).isEqualTo(own.slug());
+        act(own, "archive").expect(200);
+        panel.put(path, spotlight(brand, own)).expect(400, "VALIDATION_ERROR");
+    }
+
+    private Map<String, Object> spotlight(Brand brand, Item item) {
+        return Map.of("version", brandVersion(brand), "sections",
+                List.of(Map.of("type", "SPOTLIGHT", "enabled", true, "productSlug", item.slug())));
     }
 
     @Test

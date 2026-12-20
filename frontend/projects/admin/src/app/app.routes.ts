@@ -140,8 +140,24 @@ export const routes: Routes = [
         path: 'productos/:id',
         title: 'Producto' + SUFFIX,
         canActivate: [permissionGuard('products.read')],
-        canDeactivate: [pendingChangesGuard],
         loadComponent: () => import('./pages/products/product-page').then((m) => m.ProductPage),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'datos' },
+          {
+            path: 'datos',
+            title: 'Producto' + SUFFIX,
+            canDeactivate: [pendingChangesGuard],
+            loadComponent: () =>
+              import('./pages/products/product-data-tab').then((m) => m.ProductDataTab),
+          },
+          {
+            path: 'pagina',
+            title: 'Página del producto' + SUFFIX,
+            canDeactivate: [pendingChangesGuard],
+            loadComponent: () =>
+              import('./pages/products/product-page-tab').then((m) => m.ProductPageTab),
+          },
+        ],
       },
       {
         path: 'combos',
@@ -202,6 +218,13 @@ export const routes: Routes = [
         title: 'Respaldos' + SUFFIX,
         canActivate: [permissionGuard('backups.read')],
         loadComponent: () => import('./pages/backups/backups-page').then((m) => m.BackupsPage),
+      },
+      {
+        path: 'pagina-de-inicio',
+        title: 'Página de inicio' + SUFFIX,
+        canActivate: [permissionGuard('settings.read')],
+        canDeactivate: [pendingChangesGuard],
+        loadComponent: () => import('./pages/home-editor/home-editor').then((m) => m.HomeEditor),
       },
       {
         path: 'ajustes',

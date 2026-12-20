@@ -223,12 +223,12 @@ export class OrderPage {
       case 'PENDING_ACCEPTANCE':
         return {
           title: 'Falta que el cliente acepte',
-          text: 'Ve el total en su enlace o en su cuenta. Al aceptarlo aparece el QR.',
+          text: 'Ve el total en su enlace o en su cuenta. Al aceptarlo, ve cómo pagar.',
         };
       case 'CONFIRMED':
         return {
           title: 'Falta el pago',
-          text: 'Regístralo solo después de ver en el banco el abono completo. Un comprobante no basta.',
+          text: 'Regístralo solo después de ver en el banco el abono completo o de recibir el efectivo. Un comprobante no basta.',
         };
       case 'PAID':
         return { title: 'Prepara la entrega', text: 'El pago está verificado.' };
@@ -286,7 +286,7 @@ export class OrderPage {
     const text: Partial<Record<typeof status, string>> = {
       PENDING_CONFIRMATION: `Te escribo por tu pedido ${reference}.`,
       PENDING_ACCEPTANCE: `Ya tenemos el total de tu pedido ${reference}: ${total && formatBs(total)} con envío. Revísalo y acéptalo en ${where}.`,
-      CONFIRMED: `Tu pedido ${reference} está confirmado: ${total && formatBs(total)}. El QR para pagar está en ${where}.`,
+      CONFIRMED: `Tu pedido ${reference} está confirmado: ${total && formatBs(total)}. Puedes ver cómo pagar en ${where}.`,
       PAID: `Recibimos el pago de tu pedido ${reference}. Estamos preparando la entrega.`,
       SHIPPED: `Tu pedido ${reference} está en camino.`,
     };

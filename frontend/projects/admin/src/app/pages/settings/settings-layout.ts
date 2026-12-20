@@ -28,6 +28,6 @@ export class SettingsLayout {
   protected readonly tabs = [
     { path: 'sitio', label: 'Sitio' },
     { path: 'textos', label: 'Textos' },
-    { path: 'pedidos', label: 'Pedidos y QR' },
+    { path: 'pedidos', label: 'Pedidos y pagos' },
   ];
 }

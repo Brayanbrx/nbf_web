@@ -1,7 +1,12 @@
 import { httpResource } from '@angular/common/http';
 import { Component, effect, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, ValidatorFn } from '@angular/forms';
-import { Submission, TextField, requiredText } from 'shared';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
+import { Submission, TextArea, TextField, requiredText } from 'shared';
 import { ORDER_SETTINGS, OrderApi, OrderRules, OrderSettings } from '../../core/order-api';
 import { whole } from '../../core/catalog-forms';
 import { EditsData } from '../../core/pending-changes';
@@ -12,10 +17,10 @@ import { QrSettings } from './qr-settings';
 
 const HOURS = { min: 1, max: 720 };
 
-/** Plazos, límites y datos obligatorios de los pedidos, y el QR de cobro. */
+/** Plazos, límites y datos obligatorios de los pedidos, pago en efectivo y QR de cobro. */
 @Component({
   selector: 'spa-order-settings-page',
-  imports: [LoadState, ProblemAlert, QrSettings, ReactiveFormsModule, TextField],
+  imports: [LoadState, ProblemAlert, QrSettings, ReactiveFormsModule, TextArea, TextField],
   template: `
     <spa-load-state [resource]="settings" />
     @if (settings.hasValue()) {
@@ -60,6 +65,31 @@ const HOURS = { min: 1, max: 720 };
               />
               Teléfono
             </label>
+          </fieldset>
+          <fieldset class="mt-6 min-w-0" [disabled]="!canEdit">
+            <legend class="text-lg font-semibold">Pago en efectivo</legend>
+            <p class="field-hint">
+              El cliente lo ve junto al QR después de aceptar el total, y te escribe por WhatsApp
+              para acordar la entrega del dinero.
+            </p>
+            <label class="mt-2 flex min-h-11 items-center gap-3">
+              <input
+                type="checkbox"
+                class="size-5 shrink-0 accent-primary"
+                formControlName="cashEnabled"
+              />
+              Aceptar efectivo
+            </label>
+            @if (form.controls.cashEnabled.value) {
+              <sps-text-area
+                class="mt-2 max-w-md"
+                label="Condiciones para el cliente"
+                hint="Por ejemplo: en qué ciudades, dónde o en qué horario."
+                [optional]="true"
+                [rows]="2"
+                [control]="form.controls.cashNote"
+              />
+            }
           </fieldset>
           <spa-problem-alert
             class="mt-4 block empty:hidden"
@@ -113,7 +143,7 @@ export class OrderSettingsPage implements EditsData {
         {
           control: 'paymentHours',
           label: 'Horas para pagar después de aceptar',
-          hint: 'Al terminar se oculta el QR. El pedido no se cancela solo: lo decides tú.',
+          hint: 'Al terminar, el cliente deja de ver cómo pagar. El pedido no se cancela solo: lo decides tú.',
         },
         {
           control: 'accessDays',
@@ -139,15 +169,23 @@ export class OrderSettingsPage implements EditsData {
     maxProducts: this.number('maxProducts'),
     nameRequired: [false],
     phoneRequired: [false],
+    cashEnabled: [false],
+    cashNote: ['', Validators.maxLength(300)],
   });
 
   constructor() {
     effect(() => {
       const settings = this.settings.hasValue() ? this.settings.value() : undefined;
       if (settings && !this.form.dirty) {
-        const { nameRequired, phoneRequired, ...numbers } = settings.values;
+        const { nameRequired, phoneRequired, cashEnabled, cashNote, ...numbers } = settings.values;
         const texts = Object.entries(numbers).map(([key, value]) => [key, String(value)]);
-        this.form.reset({ ...Object.fromEntries(texts), nameRequired, phoneRequired });
+        this.form.reset({
+          ...Object.fromEntries(texts),
+          nameRequired,
+          phoneRequired,
+          cashEnabled,
+          cashNote: cashNote ?? '',
+        });
       }
     });
   }
@@ -164,9 +202,16 @@ export class OrderSettingsPage implements EditsData {
   protected async save(event: Event): Promise<void> {
     this.notice.set('');
     await this.saving.submit(event, this.form, async () => {
-      const { nameRequired, phoneRequired, ...texts } = this.form.getRawValue();
+      const { nameRequired, phoneRequired, cashEnabled, cashNote, ...texts } =
+        this.form.getRawValue();
       const numbers = Object.entries(texts).map(([key, value]) => [key, Number(value)]);
-      const rules: OrderRules = { ...Object.fromEntries(numbers), nameRequired, phoneRequired };
+      const rules: OrderRules = {
+        ...Object.fromEntries(numbers),
+        nameRequired,
+        phoneRequired,
+        cashEnabled,
+        cashNote: cashNote.trim() || null,
+      };
       const saved = await this.api.updateRules(rules, this.settings.value()!.version);
       this.form.markAsPristine();
       this.settings.set(saved);

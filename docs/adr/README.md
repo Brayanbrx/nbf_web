@@ -16,3 +16,4 @@ Solo se registran decisiones relevantes y difíciles de revertir. Formato: conte
 | [0010](0010-cotizacion-y-pago.md) | Cotización del vendedor y plazo de pago | Aceptada |
 | [0011](0011-respaldos-y-despliegue.md) | Respaldos, restauración y despliegue | Aceptada |
 | [0012](0012-combos-y-linea-de-pedido.md) | Combos y línea de pedido | Aceptada |
+| [0013](0013-pago-en-efectivo.md) | Pago en efectivo | Aceptada |

@@ -166,7 +166,7 @@ export class HomePage {
       { path: '/productos', label: 'Ver productos', permission: 'products.read' },
       { path: '/ajustes', label: 'Ajustes de la tienda', permission: 'settings.read' },
       { path: '/ajustes/textos', label: 'Textos de la tienda', permission: 'settings.read' },
-      { path: '/ajustes/pedidos', label: 'Pedidos y QR', permission: 'settings.read' },
+      { path: '/ajustes/pedidos', label: 'Pedidos y pagos', permission: 'settings.read' },
       { path: '/respaldos', label: 'Ver respaldos', permission: 'backups.read' },
       { path: '/roles', label: 'Ver roles', permission: 'roles.read' },
       { path: '/usuarios', label: 'Ver usuarios', permission: 'users.read' },

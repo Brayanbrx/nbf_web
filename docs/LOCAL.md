@@ -13,11 +13,12 @@ La [tienda](https://localhost:8443/) y el [panel](https://localhost:8443/admin/)
 | Sección | Datos |
 | --- | --- |
 | [Sitio](https://localhost:8443/admin/ajustes/sitio) | Nombre, presentación, WhatsApp, correo público, ciudad, dirección, horario y redes. El nombre también se usa en los correos de cuenta y en las instrucciones del Excel |
+| [Página de inicio](https://localhost:8443/admin/pagina-de-inicio) | Colores, letra, esquinas y secciones de la tienda. Para cambiar las imágenes principales, abre «Portada». Usa «Vista previa» antes de «Guardar página» |
 | [Textos](https://localhost:8443/admin/ajustes/textos) | Título y texto de portada, introducción y pasos de compra, preguntas frecuentes |
-| [Pedidos y QR](https://localhost:8443/admin/ajustes/pedidos) | Plazos, límites, datos obligatorios y QR de cobro. Verifica la cuenta de destino antes de cobrar |
+| [Pedidos y pagos](https://localhost:8443/admin/ajustes/pedidos) | Plazos, límites, datos obligatorios, pago en efectivo y QR de cobro. Verifica la cuenta de destino antes de cobrar |
 | [Marcas](https://localhost:8443/admin/marcas) | Datos, logo, apariencia, secciones, destacados y tipo de cambio. Revisa la moneda al crear la marca, porque después queda fija |
 | [Categorías](https://localhost:8443/admin/categorias) y [objetivos](https://localhost:8443/admin/objetivos) | Clasificación compartida entre marcas. Crea las opciones antes de importar |
-| [Productos](https://localhost:8443/admin/productos) | Fichas, disponibilidad, precios y fotos. [Excel](https://localhost:8443/admin/productos/excel) identifica por marca y código. Comprueba la vista previa y los errores antes de confirmar. Las [fotos ZIP](https://localhost:8443/admin/productos/fotos) se cargan aparte |
+| [Productos](https://localhost:8443/admin/productos) | Fichas, disponibilidad, precios y fotos. En la pestaña Página: frase destacada, secciones, videos y preguntas frecuentes. [Excel](https://localhost:8443/admin/productos/excel) identifica por marca y código. Comprueba la vista previa y los errores antes de confirmar. Las [fotos ZIP](https://localhost:8443/admin/productos/fotos) se cargan aparte |
 | [Combos](https://localhost:8443/admin/combos) | Componentes, cantidades, precio y fotos |
 | [Páginas legales](https://localhost:8443/admin/paginas) | Contenido y publicación de cada página |
 | [Respaldos](https://localhost:8443/admin/respaldos) | Creación, descarga, eliminación, horario, conservación y solicitud de restauración |

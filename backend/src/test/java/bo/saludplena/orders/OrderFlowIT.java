@@ -126,8 +126,8 @@ class OrderFlowIT extends OrderApiTest {
         assertThat(image.response().getContentType()).isEqualTo("image/png");
         assertThat(image.response().getHeader("Cache-Control")).contains("no-store");
 
-        assertField(act(order, "payments/verify", Map.of("amount", "2489.69")), "amount");
-        Result paid = act(order, "payments/verify", Map.of("amount", "2489.70", "bankReference", "OP-1")).expect(200);
+        assertField(act(order, "payments/verify", Map.of("method", "BANK", "amount", "2489.69")), "amount");
+        Result paid = act(order, "payments/verify", Map.of("method", "BANK", "amount", "2489.70", "bankReference", "OP-1")).expect(200);
         assertThat(paid.<String>json("$.payments[0].amount")).isEqualTo("2489.70");
         assertThat(paid.<Object>json("$.order.expiresAt")).isNull();
         qr(order).expect(409, "QR_NOT_AVAILABLE");
@@ -267,7 +267,7 @@ class OrderFlowIT extends OrderApiTest {
     void stepsOutOfOrderAreRejected() {
         Item item = product("A", "10");
         Placed order = accepted(item);
-        Map<String, Object> amount = Map.of("amount", "15.00");
+        Map<String, Object> amount = Map.of("method", "BANK", "amount", "15.00");
         Map<String, Map<String, Object>> actions = Map.of(
                 "confirm", with(proposal(order, "5", quoted(item, 1)), "reason", "Cambio"),
                 "cancel", Map.of("reason", "Cliente"), "expire", Map.of(), "ship", Map.of(), "deliver", Map.of(),
@@ -299,7 +299,7 @@ class OrderFlowIT extends OrderApiTest {
     void twoPeopleCannotRegisterTheSamePayment() throws Exception {
         Item item = product("A", "10");
         Placed order = accepted(item);
-        Map<String, Object> payment = Map.of("amount", "15.00", "version", version(order));
+        Map<String, Object> payment = Map.of("method", "BANK", "amount", "15.00", "version", version(order));
         List<ApiClient> sellers = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             sellers.add(loggedInAdmin(createAdmin()));
@@ -314,15 +314,31 @@ class OrderFlowIT extends OrderApiTest {
             assertThat(statuses).containsExactlyInAnyOrder(200, 409, 409, 409);
         }
         panel.post(order.panelPath("/payments/verify"), payment).expect(409, "STALE_VERSION");
-        act(order, "payments/verify", Map.of("amount", "15.00")).expect(409, "INVALID_TRANSITION");
+        act(order, "payments/verify", Map.of("method", "BANK", "amount", "15.00")).expect(409, "INVALID_TRANSITION");
         assertThat(jdbc.sql("SELECT count(*) FROM payments WHERE order_id = ?").param(order.id()).query(Long.class)
                 .single()).isEqualTo(1);
 
         // La devolución es completa, con motivo y una sola vez.
-        assertField(act(order, "payments/refund", Map.of("amount", "15.00", "reason", " ")), "reason");
-        assertField(act(order, "payments/refund", Map.of("amount", "14.00", "reason", "Falla")), "amount");
-        act(order, "payments/refund", Map.of("amount", "15.00", "reason", "Falla")).expect(200);
-        act(order, "payments/refund", Map.of("amount", "15.00", "reason", "Falla")).expect(409, "INVALID_TRANSITION");
+        assertField(act(order, "payments/refund", Map.of("method", "BANK", "amount", "15.00", "reason", " ")), "reason");
+        assertField(act(order, "payments/refund", Map.of("method", "BANK", "amount", "14.00", "reason", "Falla")), "amount");
+        act(order, "payments/refund", Map.of("method", "BANK", "amount", "15.00", "reason", "Falla")).expect(200);
+        act(order, "payments/refund", Map.of("method", "BANK", "amount", "15.00", "reason", "Falla")).expect(409, "INVALID_TRANSITION");
+    }
+
+    @Test
+    void cashIsRegisteredWithoutABankReference() {
+        Placed order = accepted(product("A", "10"));
+        assertField(act(order, "payments/verify", Map.of("amount", "15.00")), "method");
+        assertField(act(order, "payments/verify", Map.of("method", "CASH", "amount", "15.00", "bankReference", "OP-1")),
+                "bankReference");
+        Result paid = act(order, "payments/verify", Map.of("method", "CASH", "amount", "15.00")).expect(200);
+        assertThat(paid.<String>json("$.order.status")).isEqualTo("PAID");
+        assertThat(paid.<String>json("$.payments[0].method")).isEqualTo("CASH");
+        // Se puede devolver por otro medio.
+        Result refunded = act(order, "payments/refund",
+                Map.of("method", "BANK", "amount", "15.00", "bankReference", "OP-2", "reason", "Falla")).expect(200);
+        assertThat(refunded.<List<String>>json("$.payments[*].method")).containsExactly("CASH", "BANK");
+        assertThat(open(browser(), order.token()).expect(200).body()).doesNotContain("CASH", "OP-2");
     }
 
     @Test
@@ -347,7 +363,7 @@ class OrderFlowIT extends OrderApiTest {
         Placed unpaid = accepted(item);
         overdue(unpaid);
         act(unpaid, "expire", Map.of()).expect(200);
-        act(accepted, "payments/verify", Map.of("amount", "15.00")).expect(200);
+        act(accepted, "payments/verify", Map.of("method", "BANK", "amount", "15.00")).expect(200);
     }
 
     @Test
@@ -409,9 +425,9 @@ class OrderFlowIT extends OrderApiTest {
         Result accepted = analyst.get(path).expect(200);
         assertThat(accepted.<Integer>json("$.confirmed")).isEqualTo(before.<Integer>json("$.confirmed") + 1);
         assertThat(accepted.<Integer>json("$.verifiedPayments")).isEqualTo(before.<Integer>json("$.verifiedPayments"));
-        act(order, "payments/verify", Map.of("amount", "15.00")).expect(200);
+        act(order, "payments/verify", Map.of("method", "BANK", "amount", "15.00")).expect(200);
         act(order, "deliver", Map.of()).expect(200);
-        act(order, "payments/refund", Map.of("amount", "15.00", "reason", "Prueba")).expect(200);
+        act(order, "payments/refund", Map.of("method", "BANK", "amount", "15.00", "reason", "Prueba")).expect(200);
         Result after = analyst.get(path).expect(200);
         assertThat(after.<Integer>json("$.confirmed")).isEqualTo(before.<Integer>json("$.confirmed"));
         assertThat(after.<Integer>json("$.verifiedPayments")).isEqualTo(before.<Integer>json("$.verifiedPayments") + 1);
@@ -423,10 +439,10 @@ class OrderFlowIT extends OrderApiTest {
     void everyStepNeedsItsOwnPermission() {
         Item item = product("A", "10");
         Placed order = accepted(item);
-        act(order, "payments/verify", Map.of("amount", "15.00")).expect(200);
+        act(order, "payments/verify", Map.of("method", "BANK", "amount", "15.00")).expect(200);
         ApiClient dispatcher = loggedInAdmin(createUserWith("orders.read", "orders.ship"));
         assertThat(dispatcher.get(order.panelPath("")).expect(200).<Object>json("$.payments")).isNull();
-        Map<String, Object> body = Map.of("amount", "15.00", "reason", "x", "version", version(order));
+        Map<String, Object> body = Map.of("method", "BANK", "amount", "15.00", "reason", "x", "version", version(order));
         dispatcher.post(order.panelPath("/payments/refund"), body).expect(403, "FORBIDDEN");
         dispatcher.post(order.panelPath("/deliver"), body).expect(403, "FORBIDDEN");
         dispatcher.post(order.panelPath("/ship"), body).expect(200);

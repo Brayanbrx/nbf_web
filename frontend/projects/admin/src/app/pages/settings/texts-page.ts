@@ -2,6 +2,7 @@ import { httpResource } from '@angular/common/http';
 import { Component, effect, inject, signal } from '@angular/core';
 import { FormArray, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Submission, TextArea, TextField, requiredText } from 'shared';
+import { RouterLink } from '@angular/router';
 import { ADMIN } from '../../core/api';
 import { ContentApi, StoreTexts, TextItem } from '../../core/content-api';
 import { EditsData } from '../../core/pending-changes';
@@ -14,7 +15,7 @@ const LISTS = [
   {
     control: 'steps',
     legend: 'Pasos para comprar',
-    hint: 'Se ven en la portada y en «Cómo comprar», numerados en este orden.',
+    hint: 'Se ven en «Cómo comprar» y en la página de inicio si activas esa sección.',
     name: 'Paso',
     title: 'Título',
     text: 'Explicación',
@@ -38,7 +39,15 @@ const LISTS = [
 /** Textos de la portada y de «Cómo comprar». */
 @Component({
   selector: 'spa-texts-page',
-  imports: [LoadState, OrderButtons, ProblemAlert, ReactiveFormsModule, TextArea, TextField],
+  imports: [
+    RouterLink,
+    LoadState,
+    OrderButtons,
+    ProblemAlert,
+    ReactiveFormsModule,
+    TextArea,
+    TextField,
+  ],
   template: `
     <p class="max-w-2xl text-ink-muted">
       Se aplican en la tienda al guardar. Los textos de cada marca se cambian en su página, y los
@@ -53,6 +62,10 @@ const LISTS = [
         <fieldset class="card min-w-0 space-y-4" [disabled]="!canEdit">
           <legend class="sr-only">Portada</legend>
           <h2 class="text-lg font-semibold">Portada</h2>
+          <p class="text-sm">
+            Cambia las imágenes y la visibilidad de esta sección en
+            <a class="btn-link" routerLink="/pagina-de-inicio">Página de inicio</a>.
+          </p>
           <sps-text-field
             label="Título de la portada"
             hint="Corto: se ve muy grande. Hasta 80 caracteres."

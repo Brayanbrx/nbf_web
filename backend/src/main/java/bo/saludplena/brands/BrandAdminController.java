@@ -89,13 +89,15 @@ class BrandAdminController {
             UUID desktopImageId,
             UUID mobileImageId,
             @Size(max = 30) List<@NotNull @Valid FaqRequest> items,
-            @NotNull Boolean enabled) {
+            @NotNull Boolean enabled,
+            @Size(max = 300) String videoUrl,
+            @Size(max = 80) String productSlug) {
 
         BrandSection toSection() {
             List<Faq> faqs = items == null ? List.of()
                     : items.stream().map(i -> new Faq(i.question(), i.answer())).toList();
             return new BrandSection(type, title, body, buttonLabel, imageAlt, desktopImageId, mobileImageId, faqs,
-                    enabled);
+                    enabled, videoUrl, productSlug);
         }
     }
 

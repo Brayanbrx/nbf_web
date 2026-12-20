@@ -5,6 +5,7 @@ import bo.saludplena.media.MediaPurpose;
 import bo.saludplena.media.MediaService;
 import bo.saludplena.orders.OrderViews.AdminDetail;
 import bo.saludplena.orders.PaymentRepository.Kind;
+import bo.saludplena.orders.PaymentRepository.Method;
 import bo.saludplena.orders.QuoteRepository.SellerQuote;
 import bo.saludplena.security.CurrentPrincipal;
 import bo.saludplena.security.PrincipalType;
@@ -84,7 +85,7 @@ class OrderFlowService {
         order.propose(subtotal, proposal.shipping(), expiresAt);
         if (rules.qrAssetId() == null) {
             throw ApiException.conflict("QR_REQUIRED",
-                    "Primero carga el QR de cobro en Ajustes. Sin él, el cliente no podría pagar.");
+                    "Primero carga el QR de cobro en Ajustes. Cada cotización guarda el suyo.");
         }
         int revision = quotes.insert(id, items, subtotal, proposal.shipping(), proposal.message(), rules.qrAssetId(),
                 expiresAt, seller());
@@ -118,25 +119,31 @@ class OrderFlowService {
         return move(lock(id, version), OrderStatus.DELIVERED, null, "order.delivered");
     }
 
-    /** Vale aunque el plazo para pagar haya pasado: el dinero ya está en el banco. */
+    /** Vale aunque el plazo para pagar haya pasado: el dinero ya está en el banco o en la mano. */
     @Transactional
-    public AdminDetail verifyPayment(UUID id, BigDecimal amount, String bankReference, String note, int version) {
+    public AdminDetail verifyPayment(UUID id, Method method, BigDecimal amount, String bankReference, String note,
+            int version) {
         Order order = lock(id, version);
         OrderStatus from = order.status();
         order.moveTo(OrderStatus.PAID);
         requireTotal(order, amount, "El abono debe ser de Bs %s exactos. Si llegó otro monto, acláralo antes.");
-        payments.insert(id, Kind.PAYMENT, amount, bankReference, note, seller());
-        return done(order, from, null, "payment.verified", Map.of("amount", OrderViews.text(amount)));
+        requireNoReference(method, bankReference);
+        payments.insert(id, Kind.PAYMENT, method, amount, bankReference, note, seller());
+        return done(order, from, null, "payment.verified",
+                Map.of("amount", OrderViews.text(amount), "method", method));
     }
 
     @Transactional
-    public AdminDetail refund(UUID id, BigDecimal amount, String bankReference, String reason, int version) {
+    public AdminDetail refund(UUID id, Method method, BigDecimal amount, String bankReference, String reason,
+            int version) {
         Order order = lock(id, version);
         OrderStatus from = order.status();
         order.moveTo(OrderStatus.REFUNDED);
         requireTotal(order, amount, "Solo se registra la devolución completa: Bs %s.");
-        payments.insert(id, Kind.REFUND, amount, bankReference, reason, seller());
-        return done(order, from, reason, "payment.refunded", Map.of("amount", OrderViews.text(amount)));
+        requireNoReference(method, bankReference);
+        payments.insert(id, Kind.REFUND, method, amount, bankReference, reason, seller());
+        return done(order, from, reason, "payment.refunded",
+                Map.of("amount", OrderViews.text(amount), "method", method));
     }
 
     /** El enlace anterior deja de abrir. El nuevo solo se entrega aquí: en la base queda su huella. */
@@ -247,6 +254,12 @@ class OrderFlowService {
     private static void requireTotal(Order order, BigDecimal amount, String message) {
         if (amount.compareTo(order.total()) != 0) {
             throw ApiException.invalidField("amount", message.formatted(OrderViews.local(order.total())));
+        }
+    }
+
+    private static void requireNoReference(Method method, String bankReference) {
+        if (method == Method.CASH && bankReference != null) {
+            throw ApiException.invalidField("bankReference", "El efectivo no lleva número de operación.");
         }
     }
 

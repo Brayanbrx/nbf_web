@@ -101,6 +101,17 @@ describe('Seguimiento del pedido', () => {
     expect(message).not.toContain('secreto');
   });
 
+  it('ofrece pagar en efectivo con las condiciones del panel', async () => {
+    await answer(quoted({ status: 'CONFIRMED' }));
+    (await next(`${PRIVATE}/qr`)).flush(new Blob(['png']));
+    await shows('con QR o en efectivo');
+    expect(text()).toContain('Solo en La Paz.');
+    const link = main().querySelector<HTMLAnchorElement>('[data-testid=cash] a')!;
+    const message = new URL(link.href).searchParams.get('text')!.replace(/\s/g, ' ');
+    expect(message).toContain('quiero pagar en efectivo el pedido SP-7K2Q8: Bs 410,00');
+    expect(message).not.toContain('secreto');
+  });
+
   it('si el vendedor cambió la cotización, lo dice y muestra la nueva', async () => {
     await answer(quoted());
     await shows('Revisa el total');

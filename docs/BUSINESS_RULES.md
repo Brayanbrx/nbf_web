@@ -32,9 +32,13 @@ Reglas vinculantes extraídas del [Plan v4.0](../Plan%20Salud%20Plena%20v4.0.md)
 - Una dirección que ya fue pública sigue llevando a su marca y no la puede usar otra.
 
 - La página de una marca muestra las secciones del panel en su orden. Si falta la portada, la historia o los productos, se completan con su nombre, su descripción y sus productos más nuevos.
+- Los videos de una marca son de YouTube y se guardan como enlace. El reproductor se carga solo cuando el visitante lo pulsa. Un producto protagonista muestra su precio vigente y se oculta si deja de estar publicado.
 - Con una sola marca publicada, «Marcas» abre directamente su página.
 
 ## Ajustes y páginas legales
+
+- **Página de inicio** admite hasta 20 secciones, con al menos una visible. La portada, los objetivos, las marcas, los destacados, las novedades, los combos y los pasos de compra se pueden mover, ocultar o quitar. Cada uno aparece como máximo una vez. Los bloques sin artículos publicados se omiten. Si no queda contenido se ofrece un enlace al catálogo.
+- La portada comparte título, texto y versión con «Ajustes → Textos». Guardar en una pantalla invalida una edición anterior abierta en la otra. Ocultar la portada conserva su texto en el panel y lo retira del sitio público.
 
 - El nombre del sitio, el contacto y las redes se cambian en el panel (permiso `settings.update`) y se aplican al momento. Lo que está vacío no se muestra.
 - **Ajustes → Textos:** título y texto de la portada, presentación de «Cómo comprar», de 1 a 8 pasos y hasta 30 preguntas frecuentes. Sin preguntas, esa parte no aparece.
@@ -57,6 +61,7 @@ Reglas vinculantes extraídas del [Plan v4.0](../Plan%20Salud%20Plena%20v4.0.md)
 - El precio se escribe en la moneda de la marca y exige su propio permiso, `products.price.update`. La API rechaza un precio en bolivianos enviado por el panel.
 - Una categoría con productos sin archivar no se puede desactivar hasta moverlos.
 - Destacados: hasta 12 por marca, en el orden elegido. La portada alterna los de todas las marcas, hasta 8. Relacionados: misma categoría u objetivo.
+- La página de un producto admite una frase destacada y hasta 15 secciones. Las preguntas frecuentes son una sola sección y van siempre al final. Los videos siguen la misma regla que en las marcas.
 - Publicación (`DRAFT`, `PUBLISHED`, `ARCHIVED`) independiente de disponibilidad (`AVAILABLE`, `ON_REQUEST`, `OUT_OF_STOCK`).
 - `OUT_OF_STOCK` bloquea el pedido de ese producto; `ON_REQUEST` permite solicitar confirmación.
 - Los productos no se borran: se archivan y se pueden recuperar.
@@ -80,10 +85,10 @@ Reglas vinculantes extraídas del [Plan v4.0](../Plan%20Salud%20Plena%20v4.0.md)
 - **Copia:** el pedido guarda nombre, SKU, marca, precio y dirección tal como eran. Esas líneas no se pueden modificar.
 - **Vigencia del enlace:** al atender el pedido solo se prorroga un enlace activo. Si ya venció, el vendedor puede emitir otro. La cuenta conserva el historial, la aceptación y el acceso al QR según el estado del pedido.
 - Un mismo envío crea un solo pedido, aunque se repita. Token privado de 256 bits guardado como hash ([ADR-0009](adr/0009-enlace-privado-del-pedido.md)).
-- **Ajustes → Pedidos y QR** (`settings.update`): plazos de la solicitud (72 h), de la cotización (24 h) y del pago (48 h), vigencia del enlace (7 días), unidades por producto (99), productos por pedido (30) y datos obligatorios. Un cambio no altera los plazos que ya corren.
+- **Ajustes → Pedidos y pagos** (`settings.update`): plazos de la solicitud (72 h), de la cotización (24 h) y del pago (48 h), vigencia del enlace (7 días), unidades por producto (99), productos por pedido (30), datos obligatorios, y si se acepta efectivo y con qué condiciones. Un cambio no altera los plazos que ya corren.
 - Una tarea vence cada 5 minutos las solicitudes y cotizaciones fuera de plazo. Un pedido aceptado no vence solo ([ADR-0010](adr/0010-cotizacion-y-pago.md)).
 - **Cotización:** cada propuesta es una revisión que no se modifica. Cambiar un total ya aceptado exige un motivo y volver a pedir la aceptación.
-- **Pago:** quien tiene `payments.verify` registra el abono después de verlo en el banco, por el total exacto y una sola vez. La captura que envía el cliente no es una prueba de pago.
+- **Pago:** quien tiene `payments.verify` registra el pago después de ver el abono en el banco o de recibir el efectivo, por el total exacto y una sola vez, e indica el medio. El efectivo no lleva número de operación ([ADR-0013](adr/0013-pago-en-efectivo.md)). La captura que envía el cliente no es una prueba de pago.
 - **Devolución** (`payments.refund`): completa, con motivo, desde pagado, enviado o entregado. Registra lo que ya se devolvió; no mueve dinero.
 - **Entrega:** un pedido pagado puede pasar directo a entregado si se retira en persona.
 - **QR de cobro:** uno para todas las marcas. Cambiarlo exige `settings.qr.update` y la contraseña. Sin QR no se puede cotizar. Cada cotización conserva el suyo.
@@ -92,7 +97,7 @@ Reglas vinculantes extraídas del [Plan v4.0](../Plan%20Salud%20Plena%20v4.0.md)
 
 ## Primera marca
 
-ForeverGreen (D-10): moneda base USD, tipo de cambio inicial 9,80; solo presentaciones de 1 sobre con precio público (D-60). Está cargada como borrador en desarrollo. Ver [catalog/forevergreen](catalog/forevergreen/README.md).
+ForeverGreen (D-10): moneda base USD, tipo de cambio inicial 9,80; solo presentaciones de 1 sobre con precio público (D-60). Está publicada en la instalación local. Ver [catalog/forevergreen](catalog/forevergreen/README.md).
 
 ## Importación de productos y fotos
 

@@ -1,240 +1,123 @@
-import { Component, effect, inject } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+import { Component, computed, effect, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import {
-  FormArray,
-  FormControl,
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
-import { Submission, TextArea, TextField, requiredText } from 'shared';
+import { FormArray, NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { SectionType, Submission } from 'shared';
 import { map } from 'rxjs';
-import {
-  Brand,
-  BrandSection,
-  CatalogApi,
-  Faq,
-  MediaAsset,
-  SectionType,
-} from '../../core/catalog-api';
+import { ADMIN, Page } from '../../core/api';
+import { Brand, CatalogApi, PageSection } from '../../core/catalog-api';
 import { EditsData } from '../../core/pending-changes';
+import { PRODUCT_STATUS, ProductSummary } from '../../core/product-api';
 import { Session } from '../../core/session';
-import { ImageField } from '../../layout/image-field';
-import { OrderButtons } from '../../layout/order-buttons';
 import { ProblemAlert } from '../../layout/problem-alert';
+import {
+  HOME_ONLY,
+  SECTION_NAMES,
+  SectionGroup,
+  fillSections,
+  newSection,
+  readSection,
+  sectionGroup,
+  writeSection,
+} from '../../layout/sections/section-form';
+import { SectionsEditor } from '../../layout/sections/sections-editor';
 import { BrandPreview } from './brand-preview';
 import { BrandStore } from './brand-store';
 
-const TYPES: Record<SectionType, string> = {
-  HERO: 'Portada',
-  STORY: 'Historia',
-  FEATURED: 'Productos destacados',
-  FAQ: 'Preguntas frecuentes',
-};
-/** Solo tiene sentido una de cada; la API también lo exige. */
-const SINGLE = new Set<SectionType>(['HERO', 'FEATURED']);
-const MAX_SECTIONS = 20;
-
-const EMPTY: Omit<BrandSection, 'type'> = {
-  title: null,
-  body: null,
-  buttonLabel: null,
-  imageAlt: null,
-  desktopImage: null,
-  mobileImage: null,
-  items: [],
-  enabled: true,
-};
-
 @Component({
   selector: 'spa-brand-sections-tab',
-  imports: [
-    ReactiveFormsModule,
-    BrandPreview,
-    ImageField,
-    OrderButtons,
-    ProblemAlert,
-    TextArea,
-    TextField,
-  ],
+  imports: [ReactiveFormsModule, BrandPreview, ProblemAlert, SectionsEditor],
   template: `
     @if (store.brand(); as brand) {
-      <div class="grid max-w-6xl items-start gap-6 xl:grid-cols-2">
-        <form [formGroup]="form" (ngSubmit)="save($event, brand)" novalidate>
-          <fieldset class="min-w-0 space-y-4" [disabled]="!canEdit">
-            <legend class="sr-only">Secciones de la página de la marca</legend>
-            @for (section of sections.controls; track section; let index = $index) {
-              @let type = section.controls.type.value;
-              <section class="card space-y-4" [attr.aria-label]="types[type]">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                  <h2 class="font-semibold">{{ types[type] }}</h2>
-                  <spa-order-buttons
-                    [name]="types[type]"
-                    [index]="index"
-                    [count]="sections.length"
-                    (moved)="move(index, $event)"
-                  />
-                </div>
-                <label class="flex min-h-11 items-center gap-2">
-                  <input
-                    type="checkbox"
-                    class="size-5 accent-primary"
-                    [formControl]="section.controls.enabled"
-                  />
-                  Visible en la tienda
-                </label>
-                <sps-text-field
-                  label="Título"
-                  [optional]="type === 'FEATURED' || type === 'FAQ'"
-                  [control]="section.controls.title"
-                />
-                @if (type !== 'FAQ') {
-                  <sps-text-area
-                    label="Texto"
-                    [optional]="type !== 'STORY'"
-                    [rows]="type === 'STORY' ? 8 : 3"
-                    [control]="section.controls.body"
-                  />
-                }
-                @if (type === 'HERO') {
-                  <sps-text-field
-                    label="Texto del botón"
-                    hint="Lleva a los productos de la marca. Vacío: «Ver productos»."
-                    [optional]="true"
-                    [control]="section.controls.buttonLabel"
-                  />
-                }
-                @if (type === 'HERO' || type === 'STORY') {
-                  <spa-image-field
-                    [label]="type === 'HERO' ? 'Banner para computadora' : 'Imagen'"
-                    purpose="BANNER_DESKTOP"
-                    [optional]="true"
-                    [control]="section.controls.desktopImageId"
-                  />
-                  @if (type === 'HERO') {
-                    <spa-image-field
-                      label="Banner para celular"
-                      purpose="BANNER_MOBILE"
-                      [optional]="true"
-                      [control]="section.controls.mobileImageId"
-                    />
-                  }
-                  <sps-text-field
-                    label="Descripción de la imagen"
-                    hint="Para quien no puede verla. Obligatoria si hay imagen."
-                    [control]="section.controls.imageAlt"
-                  />
-                }
-                @if (type === 'FEATURED') {
-                  <p class="alert alert-info">Elige los productos en la pestaña «Destacados».</p>
-                }
-                @if (type === 'FAQ') {
-                  @for (item of section.controls.items.controls; track item; let number = $index) {
-                    <div
-                      class="space-y-3 border-l-4 border-ink/15 pl-4"
-                      role="group"
-                      [attr.aria-label]="'Pregunta ' + (number + 1)"
-                    >
-                      <sps-text-field label="Pregunta" [control]="item.controls.question" />
-                      <sps-text-area label="Respuesta" [control]="item.controls.answer" />
-                      @if (section.controls.items.length > 1) {
-                        <button
-                          type="button"
-                          class="btn-link"
-                          (click)="section.controls.items.removeAt(number); form.markAsDirty()"
-                        >
-                          Quitar pregunta {{ number + 1 }}
-                        </button>
-                      }
-                    </div>
-                  }
-                  <button
-                    type="button"
-                    class="btn btn-secondary"
-                    (click)="section.controls.items.push(question()); form.markAsDirty()"
-                  >
-                    Añadir pregunta
-                  </button>
-                }
-                <div>
-                  <button type="button" class="btn-link text-danger" (click)="remove(index)">
-                    Quitar sección
-                  </button>
-                </div>
-              </section>
-            } @empty {
-              <p class="card">Todavía no hay secciones. Empieza por la portada.</p>
-            }
-            @if (canEdit) {
-              <div class="card">
-                <p class="field-label" id="anadir">Añadir sección</p>
-                <div class="flex flex-wrap gap-2" role="group" aria-labelledby="anadir">
-                  @for (type of available(); track type) {
-                    <button type="button" class="btn btn-secondary" (click)="add(type)">
-                      {{ types[type] }}
-                    </button>
-                  }
-                </div>
-              </div>
-            }
-          </fieldset>
-          <spa-problem-alert
-            class="mt-4 block empty:hidden"
-            [problem]="saving.problem()"
-            (reload)="reload()"
-          />
-          @if (canEdit) {
-            <button class="btn btn-primary mt-6" [disabled]="saving.pending()">
-              Guardar secciones
-            </button>
-          }
+      <div class="workspace">
+        <form [formGroup]="form" (ngSubmit)="save($event, brand)" novalidate class="min-w-0">
+          <spa-sections-editor
+            [sections]="sections"
+            [types]="types"
+            [max]="20"
+            [canEdit]="canEdit"
+            [pending]="saving.pending()"
+            [dirty]="form.dirty"
+            [products]="products()"
+            [defaults]="defaults"
+            note="La portada, historia, destacados y combos se completan automáticamente si faltan. Desmarca «Visible en la tienda» para ocultarlos."
+            (previewed)="preview.expand()"
+          >
+            <div empty class="rounded-brand border border-primary/20 bg-primary-soft p-5">
+              <h3 class="font-semibold">Página automática</h3>
+              <p class="mt-1 text-sm">
+                La tienda usa los datos de la marca y su catálogo. Personaliza la página con una
+                plantilla o añade secciones una por una.
+              </p>
+              @if (canEdit) {
+                <button
+                  type="button"
+                  class="btn btn-primary mt-4"
+                  (click)="start(brand)"
+                  [disabled]="saving.pending()"
+                >
+                  Usar plantilla inicial
+                </button>
+                <p class="mt-2 text-sm text-ink-muted">
+                  Portada, destacados, historia si hay descripción y contacto.
+                </p>
+              }
+            </div>
+            <spa-problem-alert
+              class="mt-4 block empty:hidden"
+              [problem]="saving.problem()"
+              (reload)="reload()"
+            />
+          </spa-sections-editor>
         </form>
-        <div class="xl:sticky xl:top-6">
-          <h2 class="mb-2 font-semibold">Vista previa</h2>
-          <spa-brand-preview
-            [name]="brand.name"
-            [logo]="brand.logo"
-            [theme]="brand.theme"
-            [sections]="current() ?? brand.sections"
-          />
-        </div>
+        <spa-brand-preview
+          #preview
+          [brand]="brand"
+          [theme]="brand.theme"
+          [sections]="current() ?? brand.sections"
+        />
       </div>
     }
   `,
+  styleUrl: '../../layout/sections/workspace.css',
 })
 export class BrandSectionsTab implements EditsData {
   protected readonly store = inject(BrandStore);
   protected readonly canEdit = inject(Session).has('brands.update');
-  protected readonly types = TYPES;
+  private readonly canSeeProducts = inject(Session).has('products.read');
+  private readonly found = httpResource<Page<ProductSummary>>(() => {
+    const brandId = this.store.brand()?.id;
+    return brandId && this.canEdit && this.canSeeProducts
+      ? { url: `${ADMIN}/products`, params: { brandId, size: 100 } }
+      : undefined;
+  });
+  protected readonly products = computed(() =>
+    (this.found.hasValue() ? this.found.value().items : [])
+      .filter((product) => product.status !== 'ARCHIVED')
+      .map(({ name, slug, status }) => ({
+        slug,
+        label: status === 'PUBLISHED' ? name : `${name} (${PRODUCT_STATUS[status]})`,
+      })),
+  );
+  protected readonly types = (Object.keys(SECTION_NAMES) as SectionType[]).filter(
+    (type) => !HOME_ONLY.includes(type),
+  );
   protected readonly saving = new Submission();
+  private readonly editor = viewChild(SectionsEditor);
   private readonly api = inject(CatalogApi);
   private readonly fb = inject(NonNullableFormBuilder);
-
-  protected readonly form = this.fb.group({
-    sections: new FormArray<ReturnType<typeof this.section>>([]),
-  });
+  protected readonly form = this.fb.group({ sections: new FormArray<SectionGroup>([]) });
   protected readonly sections = this.form.controls.sections;
   protected readonly current = toSignal(
-    this.form.valueChanges.pipe(
-      map((): BrandSection[] =>
-        this.form.getRawValue().sections.map(({ desktopImageId, mobileImageId, ...section }) => ({
-          ...section,
-          desktopImage: desktopImageId,
-          mobileImage: mobileImageId,
-        })),
-      ),
-    ),
+    this.form.valueChanges.pipe(map(() => this.sections.controls.map(readSection))),
   );
 
   constructor() {
     effect(() => {
       const brand = this.store.brand();
       if (brand && !this.form.dirty) {
-        this.sections.clear({ emitEvent: false });
-        brand.sections.forEach((section) =>
-          this.sections.push(this.section(section), { emitEvent: false }),
-        );
-        this.form.updateValueAndValidity();
+        this.editor()?.reset();
+        fillSections(this.fb, this.sections, brand.sections);
       }
     });
   }
@@ -243,80 +126,39 @@ export class BrandSectionsTab implements EditsData {
     return this.form.dirty;
   }
 
-  protected available(): SectionType[] {
-    const used = this.sections.controls.map((section) => section.controls.type.value);
-    return this.sections.length >= MAX_SECTIONS
-      ? []
-      : (Object.keys(TYPES) as SectionType[]).filter(
-          (type) => !SINGLE.has(type) || !used.includes(type),
-        );
-  }
+  protected readonly defaults = (type: SectionType): Partial<PageSection> => {
+    const brand = this.store.brand()!;
+    if (type === 'HERO') return { title: brand.name, body: brand.tagline };
+    const told = this.sections.controls.some((s) => s.controls.type.value === 'STORY');
+    return type === 'STORY' && !told
+      ? { title: 'Sobre ' + brand.name, body: brand.description }
+      : {};
+  };
 
-  protected add(type: SectionType): void {
-    const section = this.section({ ...EMPTY, type });
-    if (type === 'FAQ') {
-      section.controls.items.push(this.question());
-    }
-    this.sections.push(section);
-    this.form.markAsDirty();
-  }
-
-  protected move(index: number, step: -1 | 1): void {
-    const section = this.sections.at(index);
-    this.sections.removeAt(index, { emitEvent: false });
-    this.sections.insert(index + step, section);
-    this.form.markAsDirty();
-  }
-
-  protected remove(index: number): void {
-    this.sections.removeAt(index);
-    this.form.markAsDirty();
-  }
-
-  protected question(item?: Faq) {
-    return this.fb.group({
-      question: [item?.question ?? '', [requiredText, Validators.maxLength(200)]],
-      answer: [item?.answer ?? '', [requiredText, Validators.maxLength(2000)]],
-    });
+  protected start(brand: Brand): void {
+    if (this.sections.length) return;
+    [
+      newSection('HERO', this.defaults('HERO')),
+      newSection('FEATURED'),
+      ...(brand.description ? [newSection('STORY', this.defaults('STORY'))] : []),
+      newSection('CONTACT', { title: '¿Tienes alguna pregunta?' }),
+    ].forEach((section) => this.sections.push(sectionGroup(this.fb, section)));
+    this.editor()?.open(this.sections.at(0));
   }
 
   protected async save(event: Event, brand: Brand): Promise<void> {
     this.store.notice.set('');
     await this.saving.submit(event, this.form, async () => {
-      const sections = this.form.getRawValue().sections.map((section) => ({
-        ...section,
-        desktopImageId: section.desktopImageId?.id ?? null,
-        mobileImageId: section.mobileImageId?.id ?? null,
-      }));
-      const saved = await this.api.updateSections(brand, sections);
+      const saved = await this.api.updateSections(brand, this.sections.controls.map(writeSection));
       this.form.markAsPristine();
       this.store.saved(saved, 'Secciones guardadas.');
     });
+    this.editor()?.showInvalid();
   }
 
   protected reload(): void {
     this.saving.clear();
     this.form.markAsPristine();
     this.store.reload();
-  }
-
-  /** Los controles llevan el nombre del campo de la API para recibir sus errores. */
-  private section(value: BrandSection) {
-    const { type } = value;
-    const titled = type === 'HERO' || type === 'STORY';
-    return this.fb.group({
-      type: [type],
-      title: [value.title ?? '', [...(titled ? [requiredText] : []), Validators.maxLength(120)]],
-      body: [
-        value.body ?? '',
-        [...(type === 'STORY' ? [requiredText] : []), Validators.maxLength(4000)],
-      ],
-      buttonLabel: [value.buttonLabel ?? '', Validators.maxLength(40)],
-      imageAlt: [value.imageAlt ?? '', Validators.maxLength(200)],
-      desktopImageId: new FormControl<MediaAsset | null>(value.desktopImage),
-      mobileImageId: new FormControl<MediaAsset | null>(value.mobileImage),
-      items: new FormArray(value.items.map((item) => this.question(item))),
-      enabled: [value.enabled],
-    });
   }
 }

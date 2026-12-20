@@ -1,0 +1,2 @@
+# Solo pruebas (compose.test.yaml): certificado de la CA interna de Caddy en lugar de ACME.
+tls internal

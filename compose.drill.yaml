@@ -1,0 +1,12 @@
+# SIMULACRO de restauración en un proyecto aparte con volúmenes vacíos (scripts/restore-drill.sh).
+# Reutiliza las imágenes y la caché de Maven del entorno de origen. No publica puertos y se borra al terminar.
+services:
+  backend:
+    environment:
+      MAIL_HOST: correo-desactivado.invalid
+    networks: !override [app, data]
+
+volumes:
+  maven_cache:
+    external: true
+    name: saludplena-${DRILL_SOURCE:-dev}_maven_cache

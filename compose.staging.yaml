@@ -9,6 +9,8 @@ services:
       - ./infrastructure/caddy/site.d/staging-noindex.caddy:/etc/caddy/site.d/staging-noindex.caddy:ro
 
   backend:
+    environment:
+      SITE_INDEXABLE: "false"
     deploy:
       resources:
         limits: { cpus: "1", memory: 1g }

@@ -1,0 +1,17 @@
+# Cuando la tienda, el panel o la API no responden (despliegue, restauración o falla).
+handle_errors 502 503 504 {
+	header Retry-After 60
+	header Cache-Control no-store
+	@api path /api/*
+	handle @api {
+		header Content-Type application/problem+json
+		respond `{"title":"Servicio no disponible","status":503,"code":"MAINTENANCE","detail":"El sitio vuelve en unos minutos. Intenta otra vez."}` 503
+	}
+	handle {
+		root * /etc/caddy/pages
+		rewrite * /maintenance.html
+		file_server {
+			status 503
+		}
+	}
+}

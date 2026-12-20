@@ -35,7 +35,7 @@ jobs:
   test:
     name: Compose, pruebas y E2E
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +44,8 @@ jobs:
         run: |
           docker version
           docker compose version
+      - name: Guiones de shell
+        run: shellcheck -x -S warning scripts/*.sh infrastructure/ops/ops.sh backend/docker/*.sh
       - name: Pruebas completas (scripts/test.sh)
         run: bash scripts/test.sh
       - name: Reportes
@@ -71,11 +73,11 @@ jobs:
       - name: Construir imágenes de ejecución
         run: |
           bash scripts/init-secrets.sh
-          docker compose -p saludplena-ci -f compose.yaml -f compose.test.yaml build backend storefront admin
+          docker compose -p saludplena-ci -f compose.yaml -f compose.test.yaml build backend storefront admin ops
       - name: Vulnerabilidades en imágenes (CRITICAL bloquea; HIGH se reporta hasta F10)
         run: |
           gateway_image="$(docker compose -p saludplena-ci -f compose.yaml -f compose.test.yaml config --images | grep '^caddy:')"
-          for image in saludplena/backend:local saludplena/storefront:local saludplena/admin:local "$gateway_image"; do
+          for image in saludplena/backend:local saludplena/storefront:local saludplena/admin:local saludplena/ops:local "$gateway_image"; do
             echo "::group::$image"
             docker run --rm -v /var/run/docker.sock:/var/run/docker.sock:ro -v trivy-cache:/root/.cache "$TRIVY_IMAGE" \
               image --severity CRITICAL --ignore-unfixed --exit-code 1 "$image"

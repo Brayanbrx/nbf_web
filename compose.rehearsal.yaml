@@ -1,0 +1,13 @@
+# ENSAYO de un lanzamiento: la configuración de producción en un proyecto aparte, con un certificado local y
+# sin servidor de correo. Lo usa scripts/release-drill.sh, que lo borra al terminar.
+services:
+  backend:
+    environment:
+      # Un servidor que no existe: la tienda debe funcionar aunque el correo falle.
+      MAIL_HOST: correo.invalid
+
+  gateway:
+    ports: !override
+      - "127.0.0.1:${HTTPS_PORT:-9443}:443"
+    volumes:
+      - ./infrastructure/caddy/site.d/test-tls-internal.caddy:/etc/caddy/site.d/test-tls-internal.caddy:ro

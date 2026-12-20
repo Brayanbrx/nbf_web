@@ -5,7 +5,7 @@ ARG JDK_IMAGE=eclipse-temurin:25.0.5.1_2-jdk-noble@sha256:0538ad255ad3893e3598b0
 ARG JRE_IMAGE=eclipse-temurin:25.0.5.1_2-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e
 
 # Paquetes de sistema con versión exacta (Ubuntu 24.04). Actualizar aquí ante parches de seguridad.
-ARG IMAGE_PACKAGES="curl=8.5.0-2ubuntu10.16 libvips-tools=8.15.1-1.1build4 libheif-plugin-aomenc=1.17.6-1ubuntu4.11 libheif-plugin-dav1d=1.17.6-1ubuntu4.11"
+ARG IMAGE_PACKAGES="curl=8.5.0-2ubuntu10.17 libvips-tools=8.15.1-1.1build4 libheif-plugin-aomenc=1.17.6-1ubuntu4.11 libheif-plugin-dav1d=1.17.6-1ubuntu4.11"
 
 # ---------- dev: JDK + Maven Wrapper; código montado desde el host, recompila y reinicia solo ----------
 FROM ${JDK_IMAGE} AS dev
@@ -14,7 +14,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends ${IMAGE_PACKAGES} \
  && rm -rf /var/lib/apt/lists/*
 # Estructura del volumen de medios (se copia al volumen vacío la primera vez).
-RUN mkdir -p /app/media/public /app/media/private
+RUN mkdir -p /app/media/public /app/media/private /app/backups
 WORKDIR /workspace
 COPY docker/dev-entrypoint.sh /usr/local/bin/dev-entrypoint.sh
 RUN chmod 0755 /usr/local/bin/dev-entrypoint.sh
@@ -26,7 +26,8 @@ FROM ${JDK_IMAGE} AS build
 WORKDIR /build
 COPY mvnw pom.xml ./
 COPY .mvn .mvn
-RUN --mount=type=cache,target=/root/.m2 sh ./mvnw -B -ntp dependency:go-offline
+COPY docker/mvn-retry.sh docker/
+RUN --mount=type=cache,target=/root/.m2 sh docker/mvn-retry.sh -B -ntp dependency:go-offline
 COPY src src
 RUN --mount=type=cache,target=/root/.m2 sh ./mvnw -B -ntp -o package -DskipTests \
  && java -Djarmode=tools -jar target/saludplena-backend-*.jar extract --layers --launcher --destination /build/extracted
@@ -39,7 +40,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && groupadd --system --gid 10001 app \
  && useradd --system --uid 10001 --gid app --home-dir /app --shell /usr/sbin/nologin app \
- && mkdir -p /app/media/public /app/media/private \
+ && mkdir -p /app/media/public /app/media/private /app/backups \
  && chown -R app:app /app
 WORKDIR /app
 COPY --from=build --chown=app:app /build/extracted/dependencies/ ./

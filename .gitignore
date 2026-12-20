@@ -30,7 +30,12 @@ test-reports/
 *.log
 
 # Respaldos y datos: nunca en Git
-backups/
+/backups/
+*.age
+
+# Estado local de los scripts del servidor
+.state/
+release*.yaml
 *.dump
 *.sql.gz
 
@@ -44,3 +49,7 @@ Thumbs.db
 
 # Claude Code: configuración local del usuario
 .claude/settings.local.json
+
+# Respaldos descargados: llevan datos de clientes.
+saludplena-*.zip
+saludplena-*.zip.age

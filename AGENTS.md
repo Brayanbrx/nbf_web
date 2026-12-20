@@ -12,9 +12,11 @@ Mismas reglas que [CLAUDE.md](CLAUDE.md) (Claude Code). Si cambias una, cambia l
 
 | Acción | Comando |
 | --- | --- |
-| Levantar desarrollo | `./scripts/dev-up.sh` (PowerShell: `.\scripts\dev-up.ps1`) |
-| Parar (conserva datos) | `./scripts/dev-down.sh` |
-| Pruebas completas | `./scripts/test.sh` |
+| Levantar desarrollo | `bash scripts/dev-up.sh` (PowerShell: `.\scripts\dev-up.ps1`) |
+| Parar (conserva datos) | `bash scripts/dev-down.sh` |
+| Pruebas completas | `bash scripts/test.sh` |
+| Simulacro de restauración | `bash scripts/restore-drill.sh` |
+| Ensayo de lanzamiento | `bash scripts/release-drill.sh` (`KEEP=1` lo deja abierto) |
 | Compose dev | `docker compose -p saludplena-dev -f compose.yaml -f compose.dev.yaml <cmd>` |
 | Logs | `docker compose -p saludplena-dev -f compose.yaml -f compose.dev.yaml logs -f backend` |
 
@@ -27,7 +29,7 @@ Mismas reglas que [CLAUDE.md](CLAUDE.md) (Claude Code). Si cambias una, cambia l
 - No declarar pruebas exitosas que no se ejecutaron. Registrar evidencia real en el archivo de la fase.
 - Nunca `docker compose down -v` ni `docker system prune --volumes` sobre entornos con datos.
 - Secretos solo en `secrets/` (ignorada) o en el servidor; nunca en código, `.env.example`, imágenes ni logs.
-- Migraciones Flyway: nunca editar una ya aplicada; crear una nueva.
+- Migraciones Flyway: nunca editar una ya aplicada; crear una nueva. Debe funcionar también con la versión anterior del backend ([ADR-0011](docs/adr/0011-respaldos-y-despliegue.md)).
 - Interfaz en español de Bolivia (`es-BO`); nombres técnicos (clases, tablas, endpoints) en inglés.
 - Dinero: `NUMERIC(12,2)` / `BigDecimal`, string decimal en la API, nunca `double`/`float`.
 - Colores institucionales en [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md); el verde del logo `#27A22C` no se usa en texto normal.

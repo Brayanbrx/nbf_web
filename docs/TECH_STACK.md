@@ -10,37 +10,41 @@ Reglas: versiones exactas, sin `^`/`~` en `package.json`; `package-lock.json` y 
 | --- | --- | --- |
 | Backend dev/build | `eclipse-temurin:25.0.5.1_2-jdk-noble` | `sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210` |
 | Backend runtime | `eclipse-temurin:25.0.5.1_2-jre-noble` | `sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e` |
-| Base de datos | `postgres:18.7-trixie` | `sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1` |
+| Base de datos y base de `saludplena/ops` | `postgres:18.7-trixie` | `sha256:768da55bc59463b98ff61568830df30af8bd092a37cd58b96de65ce3ceb8b2a1` |
 | Frontend dev/build/SSR | `node:24.24.0-bookworm-slim` | `sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8` |
 | Gateway y panel estático | `caddy:2.11.9-alpine` | `sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0` |
 | Capturador SMTP (dev/test) | `axllent/mailpit:v1.35.1` | `sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721` |
 | Diagnóstico DB (perfil tools) | `adminer:5.5.1` | `sha256:4b04b8cac0ff85bccb3a1e65b63326bdb49baef4b75f81be8af5c67a6882bb96` |
-| E2E | `mcr.microsoft.com/playwright:v1.66.0-noble` | `sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe` |
+| E2E | `mcr.microsoft.com/playwright:v1.66.1-noble` | `sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199` |
 | CI: escáner | `ghcr.io/aquasecurity/trivy:0.77.0` | `sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36` |
 | CI: secretos | `ghcr.io/gitleaks/gitleaks:v8.30.1` | `sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f` |
 
-Paquetes de sistema en las imágenes del backend (Ubuntu 24.04, versión exacta en `backend/Dockerfile`): `curl 8.5.0-2ubuntu10.16`, `libvips-tools 8.15.1-1.1build4`, `libheif-plugin-aomenc 1.17.6-1ubuntu4.11`, `libheif-plugin-dav1d 1.17.6-1ubuntu4.11`. Cuando Ubuntu publique parches de seguridad, estas versiones se actualizan con aprobación.
+Paquetes de sistema en las imágenes del backend (Ubuntu 24.04, versión exacta en `backend/Dockerfile`): `curl 8.5.0-2ubuntu10.17`, `libvips-tools 8.15.1-1.1build4`, `libheif-plugin-aomenc 1.17.6-1ubuntu4.11`, `libheif-plugin-dav1d 1.17.6-1ubuntu4.11`. Cuando Ubuntu publique parches de seguridad, estas versiones se actualizan con aprobación.
+
+Paquetes de `saludplena/ops` (Debian 13, versión exacta en `infrastructure/ops/Dockerfile`): `zip 3.0-15+deb13u1`, `unzip 6.0-29+deb13u1` y `age 1.2.1-1+b5` para cifrar la copia externa.
+
+Lighthouse 13.9.1 se usó solo para medir en F10; no es una dependencia del proyecto.
 
 ## Backend
 
 | Tecnología | Versión | Fuente de la versión |
 | --- | --- | --- |
 | Java (Temurin) | **25.0.5.1+2 LTS** | Imagen base |
-| Maven (Wrapper 3.3.4, solo script) | **3.9.15** | `.mvn/wrapper/maven-wrapper.properties`, con `distributionSha256Sum` verificado contra el SHA-512 de Maven Central |
+| Maven (Wrapper 3.3.4, solo script) | **3.9.16** | `.mvn/wrapper/maven-wrapper.properties`, con `distributionSha256Sum` verificado contra el SHA-512 de Maven Central |
 | Spring Boot | **4.2.1** | `pom.xml` (parent) |
 | Spring Framework | 7.1.1 | BOM de Boot |
-| Spring Security | 7.2.1 | BOM de Boot (se usa desde F2) |
+| Spring Security | 7.2.1 | BOM de Boot |
 | Spring Data | 2026.1.1 | BOM de Boot |
 | Hibernate ORM | 7.4.18.Final | BOM de Boot |
 | Flyway | 12.11.0 | BOM de Boot (el job `migration` usa la imagen del backend, misma versión) |
 | JDBC PostgreSQL | 42.7.15 | BOM de Boot |
 | HikariCP | 7.1.0 | BOM de Boot |
-| Spring Session JDBC | 4.2.0 | BOM de Boot (se usa desde F2) |
+| Spring Session JDBC | 4.2.0 | BOM de Boot |
 | Jackson | 3.1.9 | BOM de Boot |
 | Tomcat | 11.0.30 | BOM de Boot |
 | JUnit Jupiter | 6.1.3 | BOM de Boot |
 | Testcontainers | 2.0.5 | BOM de Boot |
-| springdoc-openapi | **3.2.1** | `pom.xml` (compilado contra Boot 4.2.0) |
+| springdoc-openapi | **3.3.0** | `pom.xml` (compilado contra Boot 4.2.0) |
 | Apache POI (`poi-ooxml`) | **6.0.1** | `pom.xml` |
 | ArchUnit (pruebas) | **1.5.1** | `pom.xml`, **añadido en F1** (ver desviaciones) |
 
@@ -50,18 +54,18 @@ Paquetes de sistema en las imágenes del backend (Ubuntu 24.04, versión exacta 
 | --- | --- |
 | Node.js | **24.24.0** (`.node-version`) |
 | npm | **11.21.3** (incluido en Node 24.24.0; `packageManager` y `engines`) |
-| Angular framework (`core`, `common`, `router`, `forms`, `platform-*`, `compiler`) | **22.3.0** |
-| Angular CLI, `@angular/build`, `@angular/ssr`, `compiler-cli` | **22.3.0** |
-| Angular CDK | **22.3.0** |
+| Angular framework (`core`, `common`, `router`, `forms`, `platform-*`, `compiler`, `compiler-cli`) | **22.3.4** |
+| Angular CLI, `@angular/build`, `@angular/ssr` | **22.3.2** |
+| Angular CDK | **22.3.4** |
 | ng-packagr | 22.3.0 |
 | TypeScript | **6.0.3** |
 | RxJS | **7.8.2** |
 | Tailwind CSS y `@tailwindcss/postcss` | **4.3.5** |
 | PostCSS | 8.5.35 |
-| Vitest | **5.1.2** (peer de `@angular/build` 22.3.0: `^4.0.8 \|\| ^5.0.0`) |
+| Vitest | **5.1.2** (peer de `@angular/build` 22.3.2: `^4.0.8 \|\| ^5.0.0`) |
 | jsdom | 31.3.0 |
 | Express (servidor SSR) | 5.3.0 |
-| Playwright Test (e2e/) | **1.66.0** |
+| Playwright Test (e2e/) | **1.66.1** |
 
 `npm install` limpio: 406 paquetes, **0 vulnerabilidades** (`npm audit`, 2026-12-17).
 
@@ -82,23 +86,23 @@ Paquetes de sistema en las imágenes del backend (Ubuntu 24.04, versión exacta 
 | Spring Boot | 4.2.0 | **4.2.1** | El plan pide revisar antes de F1 si existe 4.2.1 y actualizar de forma explícita. 4.2.1 es GA (Maven Central) | Aplicado según el plan |
 | Hibernate | 7.4.15.Final | 7.4.18.Final | Lo gestiona el BOM de Boot 4.2.1; el plan prohíbe forzar versiones del BOM | Consecuencia del anterior |
 | Spring Security | 7.2.0 | 7.2.1 | Ídem (BOM) | Consecuencia del anterior |
-| ArchUnit | — | 1.5.1 (solo pruebas) | Regla automática "sin `double`/`float`" y fronteras entre módulos (F01.md) | **Pendiente de visto bueno** |
+| ArchUnit | — | 1.5.1 (solo pruebas) | Regla automática "sin `double`/`float`" y fronteras entre módulos (F01.md) | Aprobado al cerrar F1 (2026-12-18) |
 | Capturador SMTP | `maildev` (plan) | **Mailpit** v1.35.1 | F01.md admite Mailpit o MailDev; Mailpit tiene versiones y digests mantenidos, API de lectura para pruebas y UI bajo subruta (`/mailpit/`) | Aplicado (opción prevista por F1.07) |
 | Imagen del job de migraciones | Flyway CLI o imagen del backend | **Imagen del backend** (perfil `migrate`) | La imagen oficial `flyway/flyway:12.11.0` (1,04 GB) trae drivers de todas las bases y Trivy halló 52 vulnerabilidades (2 críticas, p. ej. `mssql-jdbc`, Jackson 2.x, Netty). La del backend solo lleva lo necesario y sus dependencias Java salen limpias | Aplicado (opción prevista por el plan) |
 | Vitest | "compatible, fijar en F1" | 5.1.2 | Versión que instala Angular CLI 22.3 y admitida por su peer | Fijado |
 | TypeScript | 6.0.x | 6.0.3 | Último parche de la rama 6.0 | Fijado |
 
-## Parches disponibles NO aplicados (propuesta)
+## Parches aplicados el 2026-12-18 (aprobados por el responsable)
 
-Existen parches más recientes dentro de las mismas ramas. No se aplican sin aprobación:
-
-| Paquete | Congelado | Disponible |
+| Paquete | Antes | Ahora |
 | --- | --- | --- |
-| Angular framework / CDK | 22.3.0 | 22.3.4 |
-| Angular CLI / build / SSR | 22.3.0 | 22.3.2 |
-| Playwright | 1.66.0 | 1.66.1 |
+| Angular framework, CDK y `compiler-cli` | 22.3.0 | 22.3.4 |
+| Angular CLI, build y SSR | 22.3.0 | 22.3.2 |
+| Playwright (paquete e imagen) | 1.66.0 | 1.66.1 |
 | Maven | 3.9.15 | 3.9.16 |
-| springdoc-openapi | 3.2.1 | 3.3.0 (rama menor nueva) |
+| springdoc-openapi | 3.2.1 | 3.3.0 |
+
+`ng-packagr` sigue en 22.3.0 (no hay parche). Los paquetes de Angular exigen entre sí la misma versión exacta: se actualizan **todos juntos** (Dependabot los agrupa).
 
 ## Salidas de verificación (2026-12-17)
 
@@ -108,7 +112,7 @@ $ docker compose version    → Docker Compose version v5.1.4
 $ node --version            → v24.24.0   (en node:24.24.0-bookworm-slim)
 $ npm --version             → 11.21.3
 $ java -version             → openjdk version "25.0.5.1" 2026-11-17 LTS (Temurin-25.0.5.1+2)
-$ ./mvnw --version          → Apache Maven 3.9.15
+$ ./mvnw --version          → Apache Maven 3.9.16
 ```
 
 `./mvnw dependency:tree -Dscope=compile` (dependencias directas):
@@ -121,7 +125,7 @@ $ ./mvnw --version          → Apache Maven 3.9.15
 +- org.springframework.boot:spring-boot-starter-flyway:jar:4.2.1:compile
 +- org.flywaydb:flyway-database-postgresql:jar:12.11.0:compile
 +- org.springframework.boot:spring-boot-starter-mail:jar:4.2.1:compile
-+- org.springdoc:springdoc-openapi-starter-webmvc-ui:jar:3.2.1:compile
++- org.springdoc:springdoc-openapi-starter-webmvc-ui:jar:3.3.0:compile
 \- org.apache.poi:poi-ooxml:jar:6.0.1:compile
 ```
 
@@ -136,10 +140,10 @@ $ ./mvnw --version          → Apache Maven 3.9.15
 | Compilación Java 25 + Boot 4.2.1 + Hibernate + Flyway | Ver evidencia en [phases/F01.md](phases/F01.md) |
 | Lectura/escritura XLSX con POI 6.0.1 (`XlsxPrototypeTest`) | Ver evidencia en F01.md |
 | Conversión WebP/AVIF con libvips en la imagen runtime | Ver evidencia en F01.md |
-| Build SSR Angular 22.3.0 y build CSR del panel | Ver evidencia en F01.md |
+| Build SSR Angular 22.3.x y build CSR del panel | Ver evidencia en F01.md |
 | PostgreSQL 18.7 + Flyway (job) + validación al arrancar | Ver evidencia en F01.md |
 
-## Escaneo de seguridad (Trivy 0.77.0 y Gitleaks 8.30.1, 2026-12-17)
+## Escaneo de seguridad (Trivy 0.77.0 y Gitleaks 8.30.1, 2026-12-18)
 
 | Objetivo | Resultado |
 | --- | --- |
@@ -147,10 +151,10 @@ $ ./mvnw --version          → Apache Maven 3.9.15
 | `backend/pom.xml`, `frontend/package-lock.json`, Dockerfiles | 0 HIGH/CRITICAL (vulnerabilidades y configuración) |
 | Dependencias Java dentro de la imagen del backend | 0 HIGH/CRITICAL |
 | SO de `saludplena/backend` (Ubuntu 24.04) | 2 HIGH (`login`/`passwd`, CVE-2026-150246) con parche en Ubuntu, aún no incluido en la imagen base oficial |
-| `saludplena/storefront` (Debian 12, `node:24.24.0-bookworm-slim`) | 18 HIGH del SO base (util-linux, glibc, pam, zlib, zstd…), 0 CRITICAL |
+| `saludplena/storefront` (Debian 12, `node:24.24.0-bookworm-slim`) | 18 HIGH del SO base (util-linux, glibc, pam, zlib, zstd…) y 22 HIGH en `tar`, dentro del `npm` que trae la imagen de Node (la tienda no lo usa al ejecutarse); 0 CRITICAL |
 | `saludplena/admin` y gateway (`caddy:2.11.9-alpine`) | HIGH en busybox/openssl (Alpine) y en dependencias Go del binario de Caddy 2.11.9, 0 CRITICAL |
 
-**Política de la CI en F1:** dependencias y configuración bloquean ante HIGH/CRITICAL; imágenes bloquean ante CRITICAL y reportan HIGH. **Antes del lanzamiento (F10) todo HIGH debe quedar resuelto o justificado.** Opciones a decidir (requieren aprobación): actualizar paquetes del SO durante el build (`apt-get upgrade`/`apk upgrade`, a costa de builds menos reproducibles), cambiar a bases más pequeñas (p. ej. `trixie-slim` o distroless para el SSR), o renovar los digests cuando los publicadores reconstruyan sus imágenes.
+**Política de la CI en F1:** dependencias y configuración bloquean ante HIGH/CRITICAL; imágenes bloquean ante CRITICAL y reportan HIGH. **Antes del lanzamiento (F10) todo HIGH debe quedar resuelto o justificado.** Opciones a decidir (requieren aprobación): actualizar paquetes del SO durante el build (`apt-get upgrade`/`apk upgrade`, a costa de builds menos reproducibles), cambiar a bases más pequeñas (p. ej. `trixie-slim` o distroless para el SSR), renovar los digests cuando los publicadores reconstruyan sus imágenes, o quitar `npm` de la imagen de la tienda (elimina los 22 de `tar`).
 
 ## Proveedor SMTP productivo (D-36, comparativa sin contratar)
 

@@ -9,6 +9,10 @@ updates:
     directory: /frontend
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    # Los paquetes de Angular exigen entre sí la misma versión exacta: por separado no se instalan.
+    groups:
+      angular:
+        patterns: ["@angular/*", "ng-packagr"]
   - package-ecosystem: npm
     directory: /e2e
     schedule: { interval: monthly }

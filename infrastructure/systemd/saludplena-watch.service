@@ -1,0 +1,12 @@
+# Comprueba el sitio y avisa por correo (scripts/watch.sh).
+[Unit]
+Description=Salud Plena: comprobación y avisos
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=saludplena
+WorkingDirectory=/opt/saludplena
+ExecStart=/usr/bin/bash scripts/watch.sh prod
+TimeoutStartSec=4min

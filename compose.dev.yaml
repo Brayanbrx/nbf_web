@@ -26,6 +26,7 @@ services:
     environment:
       MAIL_HOST: mailpit
       MAIL_PORT: "1025"
+      PUBLIC_BASE_URL: https://localhost:${GATEWAY_HTTPS_PORT:-8443}
     volumes:
       - ./backend:/workspace
       - maven_cache:/root/.m2
@@ -34,6 +35,12 @@ services:
       # La primera compilación descarga dependencias: margen amplio.
       start_period: 300s
       retries: 30
+
+  # En desarrollo el backend corre como root y crea así sus archivos: ops usa el mismo usuario.
+  ops:
+    user: "0:0"
+  restore:
+    user: "0:0"
 
   # Instala node_modules una sola vez en un volumen compartido (los bind mounts de Windows son lentos).
   frontend-deps:
@@ -62,6 +69,8 @@ services:
       target: dev
     image: saludplena/frontend-dev:local
     command: ["npx", "ng", "serve", "storefront"]
+    environment:
+      PUBLIC_BASE_URL: https://localhost:${GATEWAY_HTTPS_PORT:-8443}
     depends_on:
       frontend-deps:
         condition: service_completed_successfully

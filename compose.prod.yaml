@@ -30,10 +30,36 @@ services:
       MAIL_HOST: ${MAIL_HOST:-}
       MAIL_PORT: ${MAIL_PORT:-587}
       MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_STARTTLS: "true"
+      SITE_INDEXABLE: "true"
+      PUBLIC_BASE_URL: https://${SITE_DOMAIN:?Define SITE_DOMAIN en .env}
+    secrets: [mail_password]
     cap_drop: [ALL]
     deploy:
       resources:
         limits: { cpus: "2", memory: 2g }
+
+  ops:
+    <<: *hardening
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512m }
+
+  restore:
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop: [ALL]
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 1g }
 
   storefront:
     <<: *hardening
@@ -42,6 +68,7 @@ services:
       - /tmp:size=64m
     environment:
       NG_ALLOWED_HOSTS: ${SITE_DOMAIN:?Define SITE_DOMAIN en .env}
+      PUBLIC_BASE_URL: https://${SITE_DOMAIN:?Define SITE_DOMAIN en .env}
     cap_drop: [ALL]
     deploy:
       resources:
@@ -73,3 +100,8 @@ services:
     deploy:
       resources:
         limits: { cpus: "0.5", memory: 256m }
+
+secrets:
+  # Contraseña SMTP. Vacía si el proveedor no la pide.
+  mail_password:
+    file: ${SECRETS_DIR:-./secrets}/mail_password

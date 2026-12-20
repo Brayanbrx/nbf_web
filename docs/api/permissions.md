@@ -1,0 +1,114 @@
+# Matriz de permisos del panel
+
+Generada por `EndpointPermissionMatrixIT` en `scripts/test.sh`; no editar a mano. La prueba comprueba
+en cada endpoint: sin sesión → 401, con sesión y sin el permiso → 403, cliente → 403.
+
+| Método | Ruta | Permiso |
+| --- | --- | --- |
+| GET | `/api/v1/admin/analytics/interest` | `analytics.read` |
+| GET | `/api/v1/admin/audit` | `audit.read` |
+| DELETE | `/api/v1/admin/backups/restore-requests/{id}` | `backups.restore` |
+| GET | `/api/v1/admin/backups/schedule` | `backups.read` |
+| PUT | `/api/v1/admin/backups/schedule` | `backups.schedule` |
+| GET | `/api/v1/admin/backups/{id}/download` | `backups.download` |
+| POST | `/api/v1/admin/backups/{id}/restore-requests` | `backups.restore` |
+| GET | `/api/v1/admin/backups` | `backups.read` |
+| POST | `/api/v1/admin/backups` | `backups.create` |
+| PUT | `/api/v1/admin/brands/order` | `brands.update` |
+| POST | `/api/v1/admin/brands/theme-check` | `brands.read` |
+| POST | `/api/v1/admin/brands/{id}/archive` | `brands.archive` |
+| GET | `/api/v1/admin/brands/{id}/exchange-rate/history` | `brands.read` |
+| POST | `/api/v1/admin/brands/{id}/exchange-rate/preview` | `brands.pricing.update` |
+| PUT | `/api/v1/admin/brands/{id}/exchange-rate` | `brands.pricing.update` |
+| GET | `/api/v1/admin/brands/{id}/featured-products` | `brands.read` |
+| PUT | `/api/v1/admin/brands/{id}/featured-products` | `brands.update` |
+| POST | `/api/v1/admin/brands/{id}/publish` | `brands.publish` |
+| POST | `/api/v1/admin/brands/{id}/restore` | `brands.archive` |
+| PUT | `/api/v1/admin/brands/{id}/sections` | `brands.update` |
+| PUT | `/api/v1/admin/brands/{id}/theme` | `brands.update` |
+| POST | `/api/v1/admin/brands/{id}/unpublish` | `brands.publish` |
+| GET | `/api/v1/admin/brands/{id}` | `brands.read` |
+| PUT | `/api/v1/admin/brands/{id}` | `brands.update` |
+| GET | `/api/v1/admin/brands` | `brands.read` |
+| POST | `/api/v1/admin/brands` | `brands.create` |
+| POST | `/api/v1/admin/bundles/{id}/archive` | `bundles.archive` |
+| PATCH | `/api/v1/admin/bundles/{id}/price` | `bundles.price.update` |
+| POST | `/api/v1/admin/bundles/{id}/publish` | `bundles.publish` |
+| POST | `/api/v1/admin/bundles/{id}/restore` | `bundles.archive` |
+| POST | `/api/v1/admin/bundles/{id}/unpublish` | `bundles.publish` |
+| GET | `/api/v1/admin/bundles/{id}` | `bundles.read` |
+| PUT | `/api/v1/admin/bundles/{id}` | `bundles.update` |
+| GET | `/api/v1/admin/bundles` | `bundles.read` |
+| POST | `/api/v1/admin/bundles` | `bundles.create` |
+| PUT | `/api/v1/admin/categories/order` | `categories.manage` |
+| PUT | `/api/v1/admin/categories/{id}` | `categories.manage` |
+| GET | `/api/v1/admin/categories` | `categories.read` |
+| POST | `/api/v1/admin/categories` | `categories.manage` |
+| POST | `/api/v1/admin/customers/search` | `customers.read` |
+| POST | `/api/v1/admin/customers/{id}/erase` | `customers.disable` y `customers.read` |
+| PATCH | `/api/v1/admin/customers/{id}/status` | `customers.disable` y `customers.read` |
+| GET | `/api/v1/admin/customers/{id}` | `customers.read` |
+| GET | `/api/v1/admin/customers` | `customers.read` |
+| POST | `/api/v1/admin/imports/photos/{id}/confirm` | `catalog.import.confirm` y `media.upload` y `products.update` |
+| GET | `/api/v1/admin/imports/photos/{id}` | `catalog.import.preview` |
+| POST | `/api/v1/admin/imports/photos` | `catalog.import.preview` |
+| GET | `/api/v1/admin/imports/template` | `catalog.import.preview` |
+| POST | `/api/v1/admin/imports/{id}/confirm` | `catalog.import.confirm` |
+| GET | `/api/v1/admin/imports/{id}/errors` | `catalog.import.preview` |
+| GET | `/api/v1/admin/imports/{id}` | `catalog.import.preview` |
+| POST | `/api/v1/admin/imports` | `catalog.import.preview` |
+| DELETE | `/api/v1/admin/media/{id}` | `media.delete` |
+| GET | `/api/v1/admin/media` | `media.read` |
+| POST | `/api/v1/admin/media` | `media.upload` |
+| GET | `/api/v1/admin/orders/by-customer/{id}` | `customers.read` y `orders.read` |
+| GET | `/api/v1/admin/orders/summary` | `analytics.read` |
+| POST | `/api/v1/admin/orders/{id}/access-link` | `orders.confirm` |
+| POST | `/api/v1/admin/orders/{id}/cancel` | `orders.cancel` |
+| POST | `/api/v1/admin/orders/{id}/confirm` | `orders.confirm` |
+| POST | `/api/v1/admin/orders/{id}/deliver` | `orders.deliver` |
+| POST | `/api/v1/admin/orders/{id}/expire` | `orders.expire` |
+| POST | `/api/v1/admin/orders/{id}/payments/refund` | `payments.refund` |
+| POST | `/api/v1/admin/orders/{id}/payments/verify` | `payments.verify` |
+| POST | `/api/v1/admin/orders/{id}/ship` | `orders.ship` |
+| GET | `/api/v1/admin/orders/{id}` | `orders.read` |
+| GET | `/api/v1/admin/orders` | `orders.read` |
+| PUT | `/api/v1/admin/pages/{slug}` | `content.update` |
+| GET | `/api/v1/admin/pages` | `content.read` |
+| GET | `/api/v1/admin/permissions` | `permissions.read` |
+| GET | `/api/v1/admin/products/export` | `catalog.export` |
+| GET | `/api/v1/admin/products/options` | `products.read` |
+| POST | `/api/v1/admin/products/{id}/archive` | `products.archive` |
+| PATCH | `/api/v1/admin/products/{id}/price` | `products.price.update` |
+| POST | `/api/v1/admin/products/{id}/publish` | `products.publish` |
+| POST | `/api/v1/admin/products/{id}/restore` | `products.archive` |
+| POST | `/api/v1/admin/products/{id}/unpublish` | `products.publish` |
+| GET | `/api/v1/admin/products/{id}` | `products.read` |
+| PUT | `/api/v1/admin/products/{id}` | `products.update` |
+| GET | `/api/v1/admin/products` | `products.read` |
+| POST | `/api/v1/admin/products` | `products.create` |
+| PUT | `/api/v1/admin/roles/{id}/permissions` | `roles.assign_permissions` |
+| DELETE | `/api/v1/admin/roles/{id}` | `roles.delete` |
+| GET | `/api/v1/admin/roles/{id}` | `roles.read` |
+| PUT | `/api/v1/admin/roles/{id}` | `roles.update` |
+| GET | `/api/v1/admin/roles` | `roles.read` |
+| POST | `/api/v1/admin/roles` | `roles.create` |
+| GET | `/api/v1/admin/settings/orders` | `settings.read` |
+| PUT | `/api/v1/admin/settings/orders` | `settings.update` |
+| GET | `/api/v1/admin/settings/qr` | `settings.read` |
+| PUT | `/api/v1/admin/settings/qr` | `settings.qr.update` |
+| GET | `/api/v1/admin/settings/texts` | `settings.read` |
+| PUT | `/api/v1/admin/settings/texts` | `settings.update` |
+| GET | `/api/v1/admin/settings` | `settings.read` |
+| PUT | `/api/v1/admin/settings` | `settings.update` |
+| POST | `/api/v1/admin/users/{id}/reset-password` | `users.reset_password` |
+| POST | `/api/v1/admin/users/{id}/revoke-sessions` | `users.disable` |
+| PUT | `/api/v1/admin/users/{id}/role` | `users.assign_role` |
+| PATCH | `/api/v1/admin/users/{id}/status` | `users.disable` |
+| GET | `/api/v1/admin/users/{id}` | `users.read` |
+| PUT | `/api/v1/admin/users/{id}` | `users.update` |
+| GET | `/api/v1/admin/users` | `users.read` |
+| POST | `/api/v1/admin/users` | `users.assign_role` y `users.create` |
+| PUT | `/api/v1/admin/wellness-goals/order` | `wellness.manage` |
+| PUT | `/api/v1/admin/wellness-goals/{id}` | `wellness.manage` |
+| GET | `/api/v1/admin/wellness-goals` | `wellness.read` |
+| POST | `/api/v1/admin/wellness-goals` | `wellness.manage` |

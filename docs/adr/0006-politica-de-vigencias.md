@@ -10,18 +10,19 @@ Pedidos, cotizaciones, enlaces privados y tokens necesitan caducidad para limita
 
 | Elemento | Vigencia | Al vencer |
 | --- | --- | --- |
-| Cotización preliminar (carrito → API) | 15 min | Se recalcula; nunca se usa como definitiva |
+| Cotización preliminar (carrito → API) | 15 min (en F6 no hizo falta: el servidor no la guarda) | Se recalcula en cada envío; nunca se usa como definitiva |
 | Solicitud `PENDING_CONFIRMATION` | 72 h | `EXPIRED` |
 | Cotización final `PENDING_ACCEPTANCE` | 24 h | `EXPIRED` o nueva revisión del vendedor |
+| Pago de un pedido aceptado (`CONFIRMED`) | 48 h | Se oculta el QR; no vence solo ([ADR-0010](0010-cotizacion-y-pago.md)) |
 | Enlace privado del pedido | 7 días, prorrogable por el vendedor | Acceso revocado; el pedido sigue igual |
 | Verificación de correo | 24 h, un uso | Reenvío limitado |
 | Restablecer contraseña | 30 min, un uso | Solicitar otro |
 | Sesión | 30 min de inactividad, 8 h absoluto | Nuevo login |
-| Idempotencia | TTL corto (propuesta 24 h) | Nueva clave |
+| Idempotencia | 24 h para repetir la respuesta | La clave queda usada: 409, nunca otro pedido |
 
-Reglas: la vigencia del acceso es independiente del estado del pedido. Un pedido pagado nunca expira por job. Si hay una verificación de pago en curso, no se vence automáticamente.
+Reglas: la vigencia del acceso es independiente del estado del pedido. Un pedido pagado nunca expira por job. Un pedido aceptado tampoco: el vendedor decide, porque el pago puede estar en camino.
 
 ## Consecuencias
 
-- Todos los valores son configurables por propiedades, no constantes en el código.
+- Los plazos de pedidos, cotizaciones, pago y enlace privado se cambian en el panel desde F7 (Ajustes → Pedidos y QR). Los demás son propiedades del servidor.
 - Un job programado del monolito marca vencimientos de forma idempotente y auditada (`actor_type = SYSTEM`).

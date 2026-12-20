@@ -3,7 +3,8 @@
 # Crea dos usuarios con privilegios mínimos:
 #   saludplena_migrator: dueño de la base; aplica migraciones (DDL). Lo usa solo el job `migration`.
 #   saludplena_app:      solo DML sobre las tablas que cree el migrador. Lo usa el backend en ejecución.
-set -euo pipefail
+# Sin bit de ejecución, el entrypoint de PostgreSQL lo carga con `source`: se usan sus mismas opciones (sin -u).
+set -eo pipefail
 
 migrator_password="$(cat /run/secrets/db_migrator_password)"
 app_password="$(cat /run/secrets/db_app_password)"

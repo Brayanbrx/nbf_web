@@ -83,6 +83,9 @@ class ApplicationIT extends PostgresIntegrationTest {
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         assertThat(yaml).contains("openapi: 3.1").contains("title: Salud Plena API").contains("/api/v1/public/system/health");
         assertThat(yaml).doesNotContain("/api/v1/dev/");
+        // Un DTO «Summary» genérico colisiona con los resúmenes de otros módulos en OpenAPI.
+        assertThat(yaml).contains("/api/v1/admin/orders/summary:", "#/components/schemas/StoreSummary",
+                "verifiedPayments:", "publishedProducts:");
         Path out = Path.of("target", "openapi", "openapi.yaml");
         Files.createDirectories(out.getParent());
         Files.writeString(out, yaml, StandardCharsets.UTF_8);

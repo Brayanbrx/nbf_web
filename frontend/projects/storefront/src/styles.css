@@ -1,2 +1,123 @@
 @import 'tailwindcss';
 @import '../../shared/styles/tokens.css';
+@import '../../shared/styles/components.css';
+
+/* Registradas como colores, las variables se pueden animar: al entrar a una marca, la página pasa de unos
+   colores a otros con suavidad en lugar de saltar. */
+@property --sp-color-primary {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #0053a6;
+}
+@property --sp-color-primary-soft {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #eaf1fa;
+}
+@property --sp-color-deep {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #003e80;
+}
+@property --sp-color-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #1a2433;
+}
+@property --sp-color-surface {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --sp-color-surface-alt {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f6f8f7;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sp-theme {
+    transition-duration: 450ms;
+    transition-property:
+      --sp-color-primary, --sp-color-primary-soft, --sp-color-deep, --sp-color-text,
+      --sp-color-surface, --sp-color-surface-alt;
+  }
+
+  /* Los dos arcos del logo giran hasta cerrar el círculo (portada). */
+  .sp-arc-blue,
+  .sp-arc-green {
+    transform-origin: 250px 293px;
+    animation: sp-arc 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .sp-arc-blue {
+    --sp-arc-from: -70deg;
+  }
+  .sp-arc-green {
+    --sp-arc-from: 70deg;
+  }
+}
+@keyframes sp-arc {
+  from {
+    opacity: 0;
+    transform: rotate(var(--sp-arc-from));
+  }
+}
+
+@layer components {
+  .nav-link {
+    @apply inline-flex min-h-11 items-center gap-2 rounded-full px-3 font-medium hover:bg-primary-soft;
+  }
+  .nav-link-active {
+    @apply font-semibold text-primary underline decoration-2 underline-offset-8;
+  }
+  .footer-link {
+    @apply inline-flex min-h-11 items-center underline-offset-4 hover:underline;
+  }
+  .skip-link:not(:focus-visible) {
+    @apply sr-only;
+  }
+  .skip-link:focus-visible {
+    @apply fixed top-3 left-3 z-50;
+  }
+  .disclosure {
+    @apply border-b border-ink/15;
+  }
+  .disclosure > summary {
+    @apply cursor-pointer py-4 text-lg font-semibold hover:text-primary;
+  }
+  .disclosure > p {
+    @apply max-w-prose pb-5 whitespace-pre-line;
+  }
+}
+
+/* Aviso de carga entre páginas. Espera un instante para no parpadear cuando la respuesta es rápida. */
+.sp-loading {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 3px;
+  background: var(--sp-color-primary);
+  transform-origin: left;
+  animation: sp-loading 4s 150ms ease-out both;
+}
+@keyframes sp-loading {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(0.9);
+  }
+}
+
+/* En pantallas anchas los filtros están siempre abiertos. Un navegador que no conozca
+   ::details-content conserva el botón que los despliega. */
+@supports selector(::details-content) {
+  @media (min-width: 64rem) {
+    .sp-filters > summary {
+      display: none;
+    }
+    .sp-filters::details-content {
+      display: block;
+      content-visibility: visible;
+    }
+  }
+}

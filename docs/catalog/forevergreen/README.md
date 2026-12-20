@@ -1,6 +1,6 @@
 # ForeverGreen (New Gen) — primera marca
 
-**Estado:** confirmada como primera marca (D-10) el 2026-12-17. Catálogo inicial en revisión (F0.02).
+**Estado:** confirmada como primera marca (D-10) el 2026-12-17. Desde el 2026-12-19, la marca y sus 3 productos están cargados como **borrador** en desarrollo ([F11](../../phases/F11.md)). Para publicarla faltan el logo, las fotos, los textos y la autorización (D-63).
 
 **Decisiones del responsable (2026-12-17):** la tienda muestra **solo el precio público**; la lista de agosto 2026 y el tipo de cambio 9,80 están **vigentes**; los precios y el tipo de cambio de la marca deben poder **modificarse desde el panel** cuando sea necesario ([ADR-0007](../../adr/0007-precios-en-bs-con-origen-usd.md)).
 

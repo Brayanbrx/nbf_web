@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 compose=(docker compose -p saludplena-dev -f compose.yaml -f compose.dev.yaml)
 
 echo "1/3 Secretos locales"
-./scripts/init-secrets.sh
+bash scripts/init-secrets.sh
 echo "2/3 Validando Compose"
 "${compose[@]}" config --quiet
 echo "3/3 Construyendo y levantando (la primera vez tarda varios minutos)"
@@ -21,5 +21,5 @@ Listo:
   Swagger UI   https://localhost:${port}/api/swagger-ui.html
   Correos      https://localhost:${port}/mailpit/
 Logs:  docker compose -p saludplena-dev -f compose.yaml -f compose.dev.yaml logs -f backend
-Parar: ./scripts/dev-down.sh
+Parar: bash scripts/dev-down.sh
 MSG

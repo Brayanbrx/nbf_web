@@ -9,6 +9,2462 @@ servers:
 - url: /
   description: Mismo origen que el sitio
 paths:
+  /api/v1/customer/me/password:
+    put:
+      tags:
+      - Mi cuenta
+      summary: Cambiar la contraseña y cerrar las demás sesiones
+      operationId: changePassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/customer/addresses/{id}:
+    put:
+      tags:
+      - Mi cuenta
+      summary: Editar una dirección propia
+      operationId: update
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddressRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AddressView"
+    delete:
+      tags:
+      - Mi cuenta
+      summary: Eliminar una dirección propia
+      operationId: delete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/v1/auth/password:
+    put:
+      tags:
+      - Acceso del personal
+      summary: Cambiar la contraseña propia y cerrar las demás sesiones
+      operationId: changePassword_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/admin/wellness-goals/{id}:
+    put:
+      tags:
+      - Objetivos de bienestar
+      summary: "Editar, activar o desactivar un objetivo"
+      operationId: update_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateGoalRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GoalView"
+  /api/v1/admin/wellness-goals/order:
+    put:
+      tags:
+      - Objetivos de bienestar
+      summary: Cambiar el orden de los objetivos
+      operationId: reorder
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GoalOrderRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/admin/users/{id}:
+    get:
+      tags:
+      - Usuarios del panel
+      summary: Consultar un usuario
+      operationId: get
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserView"
+    put:
+      tags:
+      - Usuarios del panel
+      summary: Editar nombre y correo
+      operationId: update_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserView"
+  /api/v1/admin/users/{id}/role:
+    put:
+      tags:
+      - Usuarios del panel
+      summary: Asignar rol; el de administrador del sistema exige confirmar la contraseña
+        propia
+      operationId: assignRole
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignRoleRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserView"
+  /api/v1/admin/settings:
+    get:
+      tags:
+      - Contenido y ajustes
+      summary: Ajustes del sitio
+      operationId: settings
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SettingsView"
+    put:
+      tags:
+      - Contenido y ajustes
+      summary: "Cambiar el nombre, el contacto y las redes del sitio"
+      operationId: updateSettings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSettingsRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SettingsView"
+  /api/v1/admin/settings/texts:
+    get:
+      tags:
+      - Contenido y ajustes
+      summary: Textos de la portada y de «Cómo comprar»
+      operationId: texts
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TextsView"
+    put:
+      tags:
+      - Contenido y ajustes
+      summary: Cambiar los textos de la portada y de «Cómo comprar»
+      operationId: updateTexts
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTextsRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TextsView"
+  /api/v1/admin/settings/qr:
+    get:
+      tags:
+      - Contenido y ajustes
+      summary: Imagen del QR de cobro vigente
+      operationId: qr
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+    put:
+      tags:
+      - Contenido y ajustes
+      summary: Cambiar el QR de cobro; pide la contraseña de quien lo cambia
+      operationId: changeQr
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QrRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/View"
+  /api/v1/admin/settings/orders:
+    get:
+      tags:
+      - Contenido y ajustes
+      summary: "Plazos, límites y datos obligatorios de los pedidos"
+      operationId: get_1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/View"
+    put:
+      tags:
+      - Contenido y ajustes
+      summary: Cambiar las reglas de los pedidos; los plazos ya fijados no cambian
+      operationId: update_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/View"
+  /api/v1/admin/roles/{id}:
+    get:
+      tags:
+      - Roles y permisos
+      summary: Consultar un rol
+      operationId: get_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RoleView"
+    put:
+      tags:
+      - Roles y permisos
+      summary: "Editar nombre, descripción y estado"
+      operationId: update_4
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRoleRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RoleView"
+    delete:
+      tags:
+      - Roles y permisos
+      summary: Eliminar un rol sin usuarios
+      operationId: delete_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/v1/admin/roles/{id}/permissions:
+    put:
+      tags:
+      - Roles y permisos
+      summary: Reemplazar los permisos de un rol
+      operationId: setPermissions
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RolePermissionsRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RoleView"
+  /api/v1/admin/products/{id}:
+    get:
+      tags:
+      - Productos
+      summary: Consultar un producto
+      operationId: get_3
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+    put:
+      tags:
+      - Productos
+      summary: "Editar datos, disponibilidad, objetivos y fotos; la primera foto es\
+        \ la principal"
+      operationId: update_5
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/pages/{slug}:
+    put:
+      tags:
+      - Contenido y ajustes
+      summary: "Editar, publicar o retirar una página legal"
+      operationId: updatePage
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePageRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageView"
+  /api/v1/admin/categories/{id}:
+    put:
+      tags:
+      - Categorías
+      summary: "Editar, mover, activar o desactivar una categoría"
+      operationId: update_6
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCategoryRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+  /api/v1/admin/categories/order:
+    put:
+      tags:
+      - Categorías
+      summary: Ordenar las categorías de un mismo nivel
+      operationId: reorder_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryOrderRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/admin/bundles/{id}:
+    get:
+      tags:
+      - Combos
+      summary: Consultar un combo
+      operationId: get_4
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BundleDetail"
+    put:
+      tags:
+      - Combos
+      summary: "Editar datos, productos y fotos; los pedidos ya registrados no cambian"
+      operationId: update_7
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBundleRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BundleDetail"
+  /api/v1/admin/brands/{id}:
+    get:
+      tags:
+      - Marcas
+      summary: Consultar una marca con su tema y secciones
+      operationId: get_5
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+    put:
+      tags:
+      - Marcas
+      summary: Editar los datos de una marca
+      operationId: update_8
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBrandRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/brands/{id}/theme:
+    put:
+      tags:
+      - Marcas
+      summary: "Cambiar colores, tipografía, bordes y favicon"
+      operationId: updateTheme
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateThemeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/brands/{id}/sections:
+    put:
+      tags:
+      - Marcas
+      summary: "Reemplazar las secciones de la landing, en orden"
+      operationId: updateSections
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateSectionsRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/brands/{id}/featured-products:
+    get:
+      tags:
+      - Productos
+      summary: "Productos destacados de una marca, en orden"
+      operationId: featured
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Summary"
+    put:
+      tags:
+      - Productos
+      summary: Elegir y ordenar los destacados de una marca
+      operationId: updateFeatured
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FeaturedRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Summary"
+  /api/v1/admin/brands/{id}/exchange-rate:
+    put:
+      tags:
+      - Marcas
+      summary: Cambiar el tipo de cambio; una variación mayor del 20 % exige confirmación
+      operationId: changeRate
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangeRateRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/brands/order:
+    put:
+      tags:
+      - Marcas
+      summary: Cambiar el orden de las marcas
+      operationId: reorder_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/admin/backups/schedule:
+    get:
+      tags:
+      - Respaldos
+      summary: Hora del respaldo diario y cuánto se conserva
+      operationId: schedule
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Schedule"
+    put:
+      tags:
+      - Respaldos
+      summary: Cambiar el respaldo diario; la hora es la de Bolivia
+      operationId: changeSchedule
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScheduleRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Schedule"
+  /api/v1/public/orders:
+    post:
+      tags:
+      - Pedidos
+      summary: "Registrar una solicitud, como invitado o con la cuenta de la sesió\
+        n"
+      description: "Repetir la misma Idempotency-Key con el mismo contenido devuelve\
+        \ el mismo pedido. Si un precio o la disponibilidad cambiaron, responde 409\
+        \ ORDER_CHANGED y no registra nada."
+      operationId: register
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Registered"
+  /api/v1/public/orders/quote:
+    post:
+      tags:
+      - Pedidos
+      summary: Precios y disponibilidad vigentes del carrito; no registra nada
+      operationId: quote
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Quote"
+  /api/v1/public/orders/private/accept-quote:
+    post:
+      tags:
+      - Pedidos
+      summary: Aceptar la cotización vigente con el enlace privado
+      operationId: accept
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PrivateDetail"
+  /api/v1/public/events/whatsapp:
+    post:
+      tags:
+      - Indicadores
+      summary: Sumar un clic de WhatsApp al total del día; no identifica a nadie
+      operationId: whatsapp
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WhatsappClick"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/customer/orders/{id}/reorder-preview:
+    post:
+      tags:
+      - Mi cuenta
+      summary: Las líneas de un pedido propio con los precios y la disponibilidad
+        de hoy; no crea nada
+      operationId: reorder_3
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReorderLine"
+  /api/v1/customer/orders/{id}/accept-quote:
+    post:
+      tags:
+      - Mi cuenta
+      summary: Aceptar la cotización vigente de un pedido propio
+      operationId: accept_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AcceptRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/customer/auth/verify-email:
+    post:
+      tags:
+      - Acceso de clientes
+      summary: Confirmar el correo con el token recibido
+      operationId: verifyEmail
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TokenRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/customer/auth/reset-password:
+    post:
+      tags:
+      - Acceso de clientes
+      summary: Fijar una contraseña nueva con el token recibido; cierra todas las
+        sesiones
+      operationId: resetPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/customer/auth/resend-verification:
+    post:
+      tags:
+      - Acceso de clientes
+      summary: Pedir otro enlace de confirmación
+      operationId: resendVerification
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+  /api/v1/customer/auth/register:
+    post:
+      tags:
+      - Acceso de clientes
+      summary: Crear una cuenta voluntaria; la respuesta no revela si el correo ya
+        existe
+      operationId: register_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+  /api/v1/customer/auth/logout:
+    post:
+      tags:
+      - Acceso de clientes
+      summary: Cerrar la sesión de cliente
+      operationId: logout
+      responses:
+        "204":
+          description: No Content
+  /api/v1/customer/auth/login:
+    post:
+      tags:
+      - Acceso de clientes
+      summary: Iniciar sesión de cliente
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "204":
+          description: No Content
+  /api/v1/customer/auth/forgot-password:
+    post:
+      tags:
+      - Acceso de clientes
+      summary: Pedir un enlace para restablecer la contraseña
+      operationId: forgotPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailRequest"
+        required: true
+      responses:
+        "202":
+          description: Accepted
+  /api/v1/customer/addresses:
+    get:
+      tags:
+      - Mi cuenta
+      summary: Direcciones propias
+      operationId: addresses
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AddressView"
+    post:
+      tags:
+      - Mi cuenta
+      summary: Guardar una dirección
+      operationId: add
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddressRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AddressView"
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - Acceso del personal
+      summary: Cerrar la sesión
+      operationId: logout_1
+      responses:
+        "204":
+          description: No Content
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Acceso del personal
+      summary: Iniciar sesión con usuario o correo
+      operationId: login_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Profile"
+  /api/v1/admin/wellness-goals:
+    get:
+      tags:
+      - Objetivos de bienestar
+      summary: Listar los objetivos de bienestar
+      operationId: list
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GoalView"
+    post:
+      tags:
+      - Objetivos de bienestar
+      summary: Crear un objetivo
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateGoalRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/GoalView"
+  /api/v1/admin/users:
+    get:
+      tags:
+      - Usuarios del panel
+      summary: Listar usuarios del panel
+      operationId: list_1
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseUserView"
+    post:
+      tags:
+      - Usuarios del panel
+      summary: Crear un usuario; devuelve una contraseña temporal que solo se muestra
+        una vez
+      operationId: create_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserWithPassword"
+  /api/v1/admin/users/{id}/revoke-sessions:
+    post:
+      tags:
+      - Usuarios del panel
+      summary: Cerrar todas las sesiones del usuario
+      operationId: revokeSessions
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/v1/admin/users/{id}/reset-password:
+    post:
+      tags:
+      - Usuarios del panel
+      summary: Generar una contraseña temporal válida 24 horas y cerrar sus sesiones
+      operationId: resetPassword_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserWithPassword"
+  /api/v1/admin/roles:
+    get:
+      tags:
+      - Roles y permisos
+      summary: Listar roles con sus permisos y número de usuarios
+      operationId: list_2
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoleView"
+    post:
+      tags:
+      - Roles y permisos
+      summary: Crear un rol personalizado
+      operationId: create_2
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRoleRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RoleView"
+  /api/v1/admin/products:
+    get:
+      tags:
+      - Productos
+      summary: "Buscar productos por nombre, código, marca o categoría"
+      operationId: list_3
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: brandId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: categoryId
+        in: query
+        required: false
+        schema:
+          type: string
+          format: uuid
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+      - name: availability
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseSummary"
+    post:
+      tags:
+      - Productos
+      summary: Crear un producto en borrador; con precio exige además products.price.update
+      operationId: create_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/products/{id}/unpublish:
+    post:
+      tags:
+      - Productos
+      summary: Retirar de la tienda y volver a borrador
+      operationId: unpublish
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductVersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/products/{id}/restore:
+    post:
+      tags:
+      - Productos
+      summary: Recuperar un producto archivado como borrador
+      operationId: restore
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductVersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/products/{id}/publish:
+    post:
+      tags:
+      - Productos
+      summary: "Publicar: exige categoría activa, precio y foto"
+      operationId: publish
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductVersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/products/{id}/archive:
+    post:
+      tags:
+      - Productos
+      summary: "Archivar: deja de verse y conserva sus datos"
+      operationId: archive
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProductVersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/orders/{id}/ship:
+    post:
+      tags:
+      - Pedidos (panel)
+      summary: Registrar el envío de un pedido pagado
+      operationId: ship
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShipRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminDetail"
+  /api/v1/admin/orders/{id}/payments/verify:
+    post:
+      tags:
+      - Pedidos (panel)
+      summary: "Registrar el abono completo, después de verlo en el banco"
+      operationId: verifyPayment
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminDetail"
+  /api/v1/admin/orders/{id}/payments/refund:
+    post:
+      tags:
+      - Pedidos (panel)
+      summary: Registrar la devolución completa ya hecha; no mueve dinero
+      operationId: refund
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RefundRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminDetail"
+  /api/v1/admin/orders/{id}/expire:
+    post:
+      tags:
+      - Pedidos (panel)
+      summary: Marcar como vencido un pedido sin pago que pasó su plazo
+      operationId: expire
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminDetail"
+  /api/v1/admin/orders/{id}/deliver:
+    post:
+      tags:
+      - Pedidos (panel)
+      summary: "Registrar la entrega, también si se retiró en persona"
+      operationId: deliver
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminDetail"
+  /api/v1/admin/orders/{id}/confirm:
+    post:
+      tags:
+      - Pedidos (panel)
+      summary: Enviar al cliente una cotización final; reemplaza a la anterior
+      operationId: propose
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuoteRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminDetail"
+  /api/v1/admin/orders/{id}/cancel:
+    post:
+      tags:
+      - Pedidos (panel)
+      summary: Cancelar un pedido que no se pagó
+      operationId: cancel
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CancelRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminDetail"
+  /api/v1/admin/orders/{id}/access-link:
+    post:
+      tags:
+      - Pedidos (panel)
+      summary: Crear otro enlace privado; el anterior deja de abrir
+      operationId: newLink
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/NewLink"
+  /api/v1/admin/media:
+    get:
+      tags:
+      - Imágenes
+      summary: "Listar imágenes, de la más reciente a la más antigua"
+      operationId: list_4
+      parameters:
+      - name: purpose
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - LOGO
+          - FAVICON
+          - BANNER_DESKTOP
+          - BANNER_MOBILE
+          - PRODUCT
+          - QR
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseMediaAsset"
+    post:
+      tags:
+      - Imágenes
+      summary: "Subir una imagen JPG, PNG o WebP de hasta 15 MB y 40 megapíxeles"
+      operationId: upload
+      parameters:
+      - name: purpose
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - LOGO
+          - FAVICON
+          - BANNER_DESKTOP
+          - BANNER_MOBILE
+          - PRODUCT
+          - QR
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/MediaAsset"
+  /api/v1/admin/imports:
+    post:
+      tags:
+      - Excel
+      summary: Preparar una vista previa de Excel sin cambiar productos
+      operationId: prepare
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ImportSummary"
+  /api/v1/admin/imports/{id}/confirm:
+    post:
+      tags:
+      - Excel
+      summary: Guardar las filas correctas; se repite hasta que pending sea 0
+      description: "Cada fila exige además los permisos de lo que cambia: crear, editar,\
+        \ precio o destacar. Importar nunca publica, archiva ni elimina productos."
+      operationId: confirm
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ImportSummary"
+  /api/v1/admin/imports/photos:
+    post:
+      tags:
+      - Excel
+      summary: Revisar un ZIP de fotos de una marca sin cambiar productos
+      operationId: preparePhotos
+      parameters:
+      - name: brandId
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PhotoImport"
+  /api/v1/admin/imports/photos/{id}/confirm:
+    post:
+      tags:
+      - Excel
+      summary: Guardar las fotos; se repite hasta que pending sea 0
+      operationId: confirmPhotos
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PhotoImport"
+  /api/v1/admin/customers/{id}/erase:
+    post:
+      tags:
+      - Clientes (panel)
+      summary: Borrar los datos personales de una cuenta desactivada. No se puede
+        deshacer
+      operationId: erase
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EraseRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CustomerDetail"
+  /api/v1/admin/customers/search:
+    post:
+      tags:
+      - Clientes (panel)
+      summary: Buscar clientes por nombre o correo
+      operationId: search
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING_VERIFICATION
+          - ACTIVE
+          - DISABLED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerSearch"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseCustomerRow"
+  /api/v1/admin/categories:
+    get:
+      tags:
+      - Categorías
+      summary: Listar todas las categorías; parentId indica la jerarquía
+      operationId: list_5
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryView"
+    post:
+      tags:
+      - Categorías
+      summary: Crear una categoría
+      operationId: create_4
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCategoryRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CategoryView"
+  /api/v1/admin/bundles:
+    get:
+      tags:
+      - Combos
+      summary: Buscar combos por nombre o código
+      operationId: list_6
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+          maxLength: 100
+          minLength: 0
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseBundleSummary"
+    post:
+      tags:
+      - Combos
+      summary: Crear un combo en borrador; cuesta la suma de sus productos hasta que
+        se fije otro precio
+      operationId: create_5
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBundleRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BundleDetail"
+  /api/v1/admin/bundles/{id}/unpublish:
+    post:
+      tags:
+      - Combos
+      summary: Retirar de la tienda y volver a borrador
+      operationId: unpublish_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BundleVersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BundleDetail"
+  /api/v1/admin/bundles/{id}/restore:
+    post:
+      tags:
+      - Combos
+      summary: Recuperar un combo archivado como borrador
+      operationId: restore_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BundleVersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BundleDetail"
+  /api/v1/admin/bundles/{id}/publish:
+    post:
+      tags:
+      - Combos
+      summary: "Publicar: exige una foto y que todos sus productos se vean en la tienda"
+      operationId: publish_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BundleVersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BundleDetail"
+  /api/v1/admin/bundles/{id}/archive:
+    post:
+      tags:
+      - Combos
+      summary: "Archivar: deja de verse y conserva sus datos"
+      operationId: archive_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BundleVersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BundleDetail"
+  /api/v1/admin/brands:
+    get:
+      tags:
+      - Marcas
+      summary: Listar todas las marcas en su orden de aparición
+      operationId: list_7
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Summary"
+    post:
+      tags:
+      - Marcas
+      summary: Crear una marca en borrador; en USD exige además brands.pricing.update
+      operationId: create_6
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBrandRequest"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/brands/{id}/unpublish:
+    post:
+      tags:
+      - Marcas
+      summary: Retirar de la tienda y volver a borrador
+      operationId: unpublish_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/brands/{id}/restore:
+    post:
+      tags:
+      - Marcas
+      summary: Recuperar una marca archivada como borrador
+      operationId: restore_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/brands/{id}/publish:
+    post:
+      tags:
+      - Marcas
+      summary: "Publicar: exige descripción y logo"
+      operationId: publish_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/brands/{id}/exchange-rate/preview:
+    post:
+      tags:
+      - Marcas
+      summary: Calcular el efecto de otro tipo de cambio sin aplicarlo
+      operationId: previewRate
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RatePreviewRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RatePreview"
+  /api/v1/admin/brands/{id}/archive:
+    post:
+      tags:
+      - Marcas
+      summary: Archivar una marca que no está publicada
+      operationId: archive_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VersionRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/brands/theme-check:
+    post:
+      tags:
+      - Marcas
+      summary: Revisar la legibilidad de un tema sin guardarlo
+      operationId: checkTheme
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ThemeRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ThemeCheck"
+  /api/v1/admin/backups:
+    get:
+      tags:
+      - Respaldos
+      summary: Respaldos del más nuevo al más antiguo y restauración pedida
+      operationId: list_8
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 20
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Overview"
+    post:
+      tags:
+      - Respaldos
+      summary: Pedir un respaldo; lo crea el servicio de operaciones en unos segundos
+      operationId: create_7
+      responses:
+        "202":
+          description: Accepted
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Backup"
+  /api/v1/admin/backups/{id}/restore-requests:
+    post:
+      tags:
+      - Respaldos
+      summary: Pedir una restauración; la ejecuta quien opera el servidor. Pide la
+        contraseña
+      operationId: requestRestore
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RestoreBody"
+        required: true
+      responses:
+        "201":
+          description: Created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/RestoreRequest"
+  /api/v1/customer/me:
+    get:
+      tags:
+      - Mi cuenta
+      summary: Perfil propio
+      operationId: me
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Profile"
+    patch:
+      tags:
+      - Mi cuenta
+      summary: Editar nombre y teléfono; el correo no es editable en V1
+      operationId: update_9
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProfileRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Profile"
+  /api/v1/admin/users/{id}/status:
+    patch:
+      tags:
+      - Usuarios del panel
+      summary: Activar o desactivar; desactivar cierra sus sesiones
+      operationId: setStatus
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserStatusRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserView"
+  /api/v1/admin/products/{id}/price:
+    patch:
+      tags:
+      - Productos
+      summary: "Cambiar el precio base, en la moneda de la marca"
+      operationId: changePrice
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePriceRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/admin/customers/{id}/status:
+    patch:
+      tags:
+      - Clientes (panel)
+      summary: Desactivar o reactivar una cuenta sin modificar pedidos
+      operationId: setEnabled
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CustomerStatusRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CustomerDetail"
+  /api/v1/admin/bundles/{id}/price:
+    patch:
+      tags:
+      - Combos
+      summary: Cobrar la suma de los productos o un precio fijo en bolivianos
+      operationId: changePrice_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BundlePriceRequest"
+        required: true
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BundleDetail"
+  /api/v1/public/wellness-goals:
+    get:
+      tags:
+      - Catálogo público
+      summary: Objetivos de bienestar activos
+      operationId: goals
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicGoal"
   /api/v1/public/system/health:
     get:
       tags:
@@ -23,10 +2479,4019 @@ paths:
             '*/*':
               schema:
                 $ref: "#/components/schemas/SystemHealthResponse"
+  /api/v1/public/sitemap.xml:
+    get:
+      tags:
+      - sitemap-controller
+      operationId: sitemap
+      responses:
+        "200":
+          description: OK
+          content:
+            application/xml;charset=UTF-8:
+              schema:
+                type: string
+  /api/v1/public/settings:
+    get:
+      tags:
+      - Sitio público
+      summary: "Nombre, contacto, redes, textos, reglas de los pedidos y páginas publicadas"
+      operationId: settings_1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PublicSettings"
+  /api/v1/public/robots.txt:
+    get:
+      tags:
+      - sitemap-controller
+      operationId: robots
+      responses:
+        "200":
+          description: OK
+          content:
+            text/plain;charset=UTF-8:
+              schema:
+                type: string
+  /api/v1/public/products:
+    get:
+      tags:
+      - Catálogo público
+      summary: "Catálogo: los filtros se combinan con AND, y los valores de un mismo\
+        \ filtro con OR"
+      operationId: list_9
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          maxLength: 100
+          minLength: 0
+      - name: brand
+        in: query
+        required: false
+        schema:
+          type: array
+          default: []
+          items:
+            type: string
+          maxItems: 50
+          minItems: 0
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: array
+          default: []
+          items:
+            type: string
+          maxItems: 50
+          minItems: 0
+      - name: goal
+        in: query
+        required: false
+        schema:
+          type: array
+          default: []
+          items:
+            type: string
+          maxItems: 50
+          minItems: 0
+      - name: presentation
+        in: query
+        required: false
+        schema:
+          type: array
+          default: []
+          items:
+            type: string
+            enum:
+            - CAPSULES
+            - POWDER
+            - DRINK
+            - CREAM
+            - OTHER
+          uniqueItems: true
+      - name: availability
+        in: query
+        required: false
+        schema:
+          type: array
+          default: []
+          items:
+            type: string
+            enum:
+            - AVAILABLE
+            - ON_REQUEST
+            - OUT_OF_STOCK
+          uniqueItems: true
+      - name: minPrice
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: "[0-9]{1,7}(\\.[0-9]{1,2})?"
+      - name: maxPrice
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: "[0-9]{1,7}(\\.[0-9]{1,2})?"
+      - name: sort
+        in: query
+        required: false
+        schema:
+          type: string
+          default: RELEVANCE
+          enum:
+          - RELEVANCE
+          - NEWEST
+          - PRICE_ASC
+          - PRICE_DESC
+          - NAME
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponsePublicCard"
+  /api/v1/public/products/{slug}:
+    get:
+      tags:
+      - Catálogo público
+      summary: Ficha con relacionados; acepta direcciones antiguas y devuelve la vigente
+      operationId: get_6
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PublicDetail"
+  /api/v1/public/pages/{slug}:
+    get:
+      tags:
+      - Sitio público
+      summary: Página legal publicada
+      operationId: page
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PublicPage"
+  /api/v1/public/orders/private:
+    get:
+      tags:
+      - Pedidos
+      summary: "Consultar un pedido con su enlace privado (Authorization: Bearer token)"
+      operationId: byToken
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PrivateDetail"
+  /api/v1/public/orders/private/qr:
+    get:
+      tags:
+      - Pedidos
+      summary: "Imagen del QR de cobro, solo mientras el pedido aceptado espera el\
+        \ pago"
+      operationId: qr_1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+  /api/v1/public/featured-products:
+    get:
+      tags:
+      - Catálogo público
+      summary: "Destacados de toda la tienda, alternando las marcas"
+      operationId: featured_1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicCard"
+  /api/v1/public/categories:
+    get:
+      tags:
+      - Catálogo público
+      summary: Árbol de categorías activas
+      operationId: categories
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicCategory"
+  /api/v1/public/bundles:
+    get:
+      tags:
+      - Combos públicos
+      summary: "Combos de la tienda; con brand, solo los que llevan únicamente productos\
+        \ de esa marca"
+      operationId: list_10
+      parameters:
+      - name: brand
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicBundle"
+  /api/v1/public/bundles/{slug}:
+    get:
+      tags:
+      - Combos públicos
+      summary: Ficha de un combo; acepta direcciones antiguas y devuelve la vigente
+      operationId: get_7
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PublicBundle"
+  /api/v1/public/brands:
+    get:
+      tags:
+      - Catálogo público
+      summary: Marcas publicadas
+      operationId: list_11
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicSummary"
+  /api/v1/public/brands/{slug}:
+    get:
+      tags:
+      - Catálogo público
+      summary: Tema y contenido de una marca; acepta direcciones antiguas y devuelve
+        la vigente
+      operationId: get_8
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PublicDetail"
+  /api/v1/public/brands/{slug}/featured-products:
+    get:
+      tags:
+      - Catálogo público
+      summary: "Destacados publicados de una marca, en el orden elegido"
+      operationId: featured_2
+      parameters:
+      - name: slug
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PublicCard"
+  /api/v1/customer/orders:
+    get:
+      tags:
+      - Mi cuenta
+      summary: "Pedidos propios, del más nuevo al más antiguo"
+      operationId: list_12
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseCustomerOrderSummary"
+  /api/v1/customer/orders/{id}:
+    get:
+      tags:
+      - Mi cuenta
+      summary: Detalle de un pedido propio
+      operationId: get_9
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Detail"
+  /api/v1/customer/orders/{id}/qr:
+    get:
+      tags:
+      - Mi cuenta
+      summary: QR de cobro de un pedido propio que espera el pago
+      operationId: qr_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: byte
+  /api/v1/customer/auth/csrf:
+    get:
+      tags:
+      - Acceso de clientes
+      summary: Entregar la cookie XSRF-TOKEN
+      operationId: csrf
+      responses:
+        "204":
+          description: No Content
+  /api/v1/auth/me:
+    get:
+      tags:
+      - Acceso del personal
+      summary: "Usuario actual, rol y permisos efectivos"
+      operationId: me_1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Profile"
+  /api/v1/auth/csrf:
+    get:
+      tags:
+      - Acceso del personal
+      summary: Entregar la cookie XSRF-TOKEN
+      operationId: csrf_1
+      responses:
+        "204":
+          description: No Content
+  /api/v1/admin/products/options:
+    get:
+      tags:
+      - Productos
+      summary: "Marcas, categorías y objetivos que se pueden elegir"
+      operationId: options
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Options"
+  /api/v1/admin/products/export:
+    get:
+      tags:
+      - Excel
+      summary: "Descargar el catálogo completo en Excel, incluidos borradores y archivados"
+      operationId: export
+      responses:
+        "200":
+          description: Catálogo XLSX
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+  /api/v1/admin/permissions:
+    get:
+      tags:
+      - Roles y permisos
+      summary: Catálogo de permisos del sistema
+      operationId: permissions
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PermissionView"
+  /api/v1/admin/pages:
+    get:
+      tags:
+      - Contenido y ajustes
+      summary: "Páginas legales, también las que son borrador"
+      operationId: pages
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PageView"
+  /api/v1/admin/orders:
+    get:
+      tags:
+      - Pedidos (panel)
+      summary: "Buscar pedidos por referencia, nombre, teléfono o ciudad, del más\
+        \ nuevo al más antiguo"
+      operationId: search_1
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          type: string
+          default: ""
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: array
+          default: []
+          items:
+            type: string
+            enum:
+            - PENDING_CONFIRMATION
+            - PENDING_ACCEPTANCE
+            - CONFIRMED
+            - PAID
+            - SHIPPED
+            - DELIVERED
+            - CANCELLED
+            - EXPIRED
+            - REFUNDED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseRow"
+  /api/v1/admin/orders/{id}:
+    get:
+      tags:
+      - Pedidos (panel)
+      summary: Detalle de un pedido; los pagos solo aparecen con payments.read
+      operationId: get_10
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AdminDetail"
+  /api/v1/admin/orders/summary:
+    get:
+      tags:
+      - Pedidos (panel)
+      summary: "Pedidos por atender, pagos verificados históricos y productos visibles\
+        \ en la tienda"
+      operationId: summary
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/StoreSummary"
+  /api/v1/admin/orders/by-customer/{id}:
+    get:
+      tags:
+      - Pedidos (panel)
+      summary: "Listar pedidos de la cuenta, sin incluir compras de invitado"
+      operationId: byCustomer
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseCustomerOrderSummary"
+  /api/v1/admin/imports/{id}:
+    get:
+      tags:
+      - Excel
+      summary: Consultar una vista previa propia vigente
+      operationId: preview
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      - name: errorsOnly
+        in: query
+        required: false
+        schema:
+          type: boolean
+          default: false
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ImportPreview"
+  /api/v1/admin/imports/{id}/errors:
+    get:
+      tags:
+      - Excel
+      summary: "Descargar las filas que no se guardaron, con su motivo"
+      operationId: errors
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: Informe XLSX
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+  /api/v1/admin/imports/template:
+    get:
+      tags:
+      - Excel
+      summary: Descargar la plantilla de productos e instrucciones
+      operationId: template
+      responses:
+        "200":
+          description: Plantilla XLSX
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+  /api/v1/admin/imports/photos/{id}:
+    get:
+      tags:
+      - Excel
+      summary: Consultar un ZIP de fotos propio
+      operationId: photos
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PhotoImport"
+  /api/v1/admin/customers:
+    get:
+      tags:
+      - Clientes (panel)
+      summary: "Listar cuentas por estado, de la más reciente a la más antigua"
+      operationId: list_13
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - PENDING_VERIFICATION
+          - ACTIVE
+          - DISABLED
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseCustomerRow"
+  /api/v1/admin/customers/{id}:
+    get:
+      tags:
+      - Clientes (panel)
+      summary: Consultar la cuenta de un cliente
+      operationId: detail
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CustomerDetail"
+  /api/v1/admin/brands/{id}/exchange-rate/history:
+    get:
+      tags:
+      - Marcas
+      summary: Últimos cambios del tipo de cambio
+      operationId: rateHistory
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RateChange"
+  /api/v1/admin/backups/{id}/download:
+    get:
+      tags:
+      - Respaldos
+      summary: Descargar un respaldo; incluye datos de clientes y queda en la auditoría
+      operationId: download
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+  /api/v1/admin/audit:
+    get:
+      tags:
+      - Auditoría
+      summary: "Consultar operaciones auditadas, de la más reciente a la más antigua"
+      operationId: search_2
+      parameters:
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: resourceType
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 24
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PageResponseAuditEntry"
+  /api/v1/admin/analytics/interest:
+    get:
+      tags:
+      - Indicadores
+      summary: Clics de WhatsApp y búsquedas sin resultados de los últimos días
+      operationId: interest
+      parameters:
+      - name: days
+        in: query
+        required: false
+        schema:
+          type: integer
+          format: int32
+          default: 30
+          maximum: 365
+          minimum: 1
+      responses:
+        "200":
+          description: OK
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Interest"
+  /api/v1/admin/media/{id}:
+    delete:
+      tags:
+      - Imágenes
+      summary: Eliminar una imagen que no se usa
+      operationId: delete_2
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
+  /api/v1/admin/backups/restore-requests/{id}:
+    delete:
+      tags:
+      - Respaldos
+      summary: Cancelar una restauración pedida
+      operationId: cancelRestore
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "204":
+          description: No Content
 components:
   schemas:
+    ChangePasswordRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 128
+          minLength: 0
+        newPassword:
+          type: string
+          maxLength: 128
+          minLength: 12
+      required:
+      - currentPassword
+      - newPassword
+    AddressRequest:
+      type: object
+      properties:
+        label:
+          type: string
+          maxLength: 40
+          minLength: 0
+        recipient:
+          type: string
+          maxLength: 120
+          minLength: 0
+        city:
+          type: string
+          maxLength: 80
+          minLength: 0
+        addressLine:
+          type: string
+          maxLength: 250
+          minLength: 0
+        reference:
+          type: string
+          maxLength: 250
+          minLength: 0
+        phone:
+          type: string
+          pattern: "^$|^\\+?[0-9][0-9 -]{5,18}$"
+        isDefault:
+          type: boolean
+      required:
+      - addressLine
+      - city
+      - label
+      - recipient
+    AddressView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        recipient:
+          type: string
+        city:
+          type: string
+        addressLine:
+          type: string
+        reference:
+          type: string
+        phone:
+          type: string
+        isDefault:
+          type: boolean
+    UpdateGoalRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        icon:
+          type: string
+          enum:
+          - GENERAL
+          - ENERGY
+          - DIGESTION
+          - SLEEP
+          - SKIN
+          - IMMUNITY
+          - JOINTS
+          - HEART
+          - MIND
+          - WEIGHT
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+      required:
+      - active
+      - icon
+      - name
+      - slug
+      - version
+    GoalView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        icon:
+          type: string
+          enum:
+          - GENERAL
+          - ENERGY
+          - DIGESTION
+          - SLEEP
+          - SKIN
+          - IMMUNITY
+          - JOINTS
+          - HEART
+          - MIND
+          - WEIGHT
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+    GoalOrderRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+          minItems: 0
+      required:
+      - ids
+    UpdateUserRequest:
+      type: object
+      properties:
+        fullName:
+          type: string
+          maxLength: 120
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - email
+      - fullName
+      - version
+    UserView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        email:
+          type: string
+        fullName:
+          type: string
+        roleId:
+          type: string
+          format: uuid
+        roleName:
+          type: string
+        protectedRole:
+          type: boolean
+        enabled:
+          type: boolean
+        mustChangePassword:
+          type: boolean
+        lastLoginAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int32
+    AssignRoleRequest:
+      type: object
+      properties:
+        roleId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          format: int32
+        currentPassword:
+          type: string
+          maxLength: 128
+          minLength: 0
+      required:
+      - roleId
+      - version
+    UpdateSettingsRequest:
+      type: object
+      properties:
+        siteName:
+          type: string
+          maxLength: 60
+          minLength: 0
+        whatsapp:
+          type: string
+          pattern: "\\s*|[1-9][0-9]{7,14}"
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        city:
+          type: string
+          maxLength: 80
+          minLength: 0
+        address:
+          type: string
+          maxLength: 200
+          minLength: 0
+        openingHours:
+          type: string
+          maxLength: 300
+          minLength: 0
+        about:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        facebookUrl:
+          type: string
+          maxLength: 200
+          minLength: 0
+          pattern: "\\s*|https://([a-z-]+\\.)?facebook\\.com/\\S+"
+        instagramUrl:
+          type: string
+          maxLength: 200
+          minLength: 0
+          pattern: "\\s*|https://([a-z-]+\\.)?instagram\\.com/\\S+"
+        tiktokUrl:
+          type: string
+          maxLength: 200
+          minLength: 0
+          pattern: "\\s*|https://([a-z-]+\\.)?tiktok\\.com/\\S+"
+        version:
+          type: integer
+          format: int32
+      required:
+      - siteName
+      - version
+    SettingsView:
+      type: object
+      properties:
+        siteName:
+          type: string
+        whatsapp:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        address:
+          type: string
+        openingHours:
+          type: string
+        about:
+          type: string
+        facebookUrl:
+          type: string
+        instagramUrl:
+          type: string
+        tiktokUrl:
+          type: string
+        version:
+          type: integer
+          format: int32
+    TextItem:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 120
+          minLength: 0
+        text:
+          type: string
+          maxLength: 600
+          minLength: 0
+      required:
+      - text
+      - title
+    UpdateTextsRequest:
+      type: object
+      properties:
+        heroTitle:
+          type: string
+          maxLength: 80
+          minLength: 0
+        heroText:
+          type: string
+          maxLength: 300
+          minLength: 0
+        buyIntro:
+          type: string
+          maxLength: 300
+          minLength: 0
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/TextItem"
+          maxItems: 8
+          minItems: 1
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/TextItem"
+          maxItems: 30
+          minItems: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - buyIntro
+      - heroText
+      - heroTitle
+      - questions
+      - steps
+      - version
+    Item:
+      type: object
+      properties:
+        title:
+          type: string
+        text:
+          type: string
+    TextsView:
+      type: object
+      properties:
+        heroTitle:
+          type: string
+        heroText:
+          type: string
+        buyIntro:
+          type: string
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        version:
+          type: integer
+          format: int32
+    QrRequest:
+      type: object
+      properties:
+        imageId:
+          type: string
+          format: uuid
+        currentPassword:
+          type: string
+          maxLength: 128
+          minLength: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - imageId
+      - version
+    Values:
+      type: object
+      properties:
+        requestHours:
+          type: integer
+          format: int32
+        quoteHours:
+          type: integer
+          format: int32
+        paymentHours:
+          type: integer
+          format: int32
+        accessDays:
+          type: integer
+          format: int32
+        maxQuantity:
+          type: integer
+          format: int32
+        maxProducts:
+          type: integer
+          format: int32
+        nameRequired:
+          type: boolean
+        phoneRequired:
+          type: boolean
+    View:
+      type: object
+      properties:
+        values:
+          $ref: "#/components/schemas/Values"
+        qrImageId:
+          type: string
+          format: uuid
+        ordersWithOldQr:
+          type: array
+          items:
+            type: string
+        version:
+          type: integer
+          format: int32
+    UpdateRequest:
+      type: object
+      properties:
+        requestHours:
+          type: integer
+          format: int32
+          maximum: 720
+          minimum: 1
+        quoteHours:
+          type: integer
+          format: int32
+          maximum: 720
+          minimum: 1
+        paymentHours:
+          type: integer
+          format: int32
+          maximum: 720
+          minimum: 1
+        accessDays:
+          type: integer
+          format: int32
+          maximum: 90
+          minimum: 1
+        maxQuantity:
+          type: integer
+          format: int32
+          maximum: 999
+          minimum: 1
+        maxProducts:
+          type: integer
+          format: int32
+          maximum: 100
+          minimum: 1
+        nameRequired:
+          type: boolean
+        phoneRequired:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+      required:
+      - accessDays
+      - maxProducts
+      - maxQuantity
+      - nameRequired
+      - paymentHours
+      - phoneRequired
+      - quoteHours
+      - requestHours
+      - version
+    UpdateRoleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        description:
+          type: string
+          maxLength: 300
+          minLength: 0
+        enabled:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+      required:
+      - enabled
+      - name
+      - version
+    RoleView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        description:
+          type: string
+        protectedRole:
+          type: boolean
+        enabled:
+          type: boolean
+        permissions:
+          type: array
+          items:
+            type: string
+        userCount:
+          type: integer
+          format: int64
+        version:
+          type: integer
+          format: int32
+    RolePermissionsRequest:
+      type: object
+      properties:
+        permissions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          maxItems: 200
+          minItems: 0
+          uniqueItems: true
+        version:
+          type: integer
+          format: int32
+      required:
+      - permissions
+      - version
+    ImageRequest:
+      type: object
+      properties:
+        imageId:
+          type: string
+          format: uuid
+        alt:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - imageId
+    UpdateProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        sku:
+          type: string
+          maxLength: 60
+          minLength: 0
+        categoryId:
+          type: string
+          format: uuid
+        presentation:
+          type: string
+          enum:
+          - CAPSULES
+          - POWDER
+          - DRINK
+          - CREAM
+          - OTHER
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        netContent:
+          type: string
+          maxLength: 80
+          minLength: 0
+        description:
+          type: string
+          maxLength: 4000
+          minLength: 0
+        ingredients:
+          type: string
+          maxLength: 4000
+          minLength: 0
+        directions:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        warnings:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        allergens:
+          type: string
+          maxLength: 1000
+          minLength: 0
+        goalIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 20
+          minItems: 0
+          uniqueItems: true
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImageRequest"
+          maxItems: 10
+          minItems: 0
+        price:
+          type: string
+        version:
+          type: integer
+          format: int32
+      required:
+      - availability
+      - goalIds
+      - images
+      - name
+      - presentation
+      - sku
+      - slug
+      - version
+    BrandOption:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+        priceCurrency:
+          type: string
+          enum:
+          - BOB
+          - USD
+        exchangeRate:
+          type: string
+    Detail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        brand:
+          $ref: "#/components/schemas/BrandOption"
+        name:
+          type: string
+        slug:
+          type: string
+        sku:
+          type: string
+        categoryId:
+          type: string
+          format: uuid
+        presentation:
+          type: string
+          enum:
+          - CAPSULES
+          - POWDER
+          - DRINK
+          - CREAM
+          - OTHER
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        netContent:
+          type: string
+        description:
+          type: string
+        ingredients:
+          type: string
+        directions:
+          type: string
+        warnings:
+          type: string
+        allergens:
+          type: string
+        goalIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          uniqueItems: true
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/Image"
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+        wasPublished:
+          type: boolean
+        basePrice:
+          type: string
+        price:
+          type: string
+        version:
+          type: integer
+          format: int32
+    Image:
+      type: object
+      properties:
+        image:
+          $ref: "#/components/schemas/MediaAsset"
+        alt:
+          type: string
+    MediaAsset:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        purpose:
+          type: string
+          enum:
+          - LOGO
+          - FAVICON
+          - BANNER_DESKTOP
+          - BANNER_MOBILE
+          - PRODUCT
+          - QR
+        originalName:
+          type: string
+        width:
+          type: integer
+          format: int32
+        height:
+          type: integer
+          format: int32
+        sizeBytes:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+        image:
+          $ref: "#/components/schemas/MediaImage"
+    MediaImage:
+      type: object
+      properties:
+        width:
+          type: integer
+          format: int32
+        height:
+          type: integer
+          format: int32
+        sources:
+          type: array
+          items:
+            $ref: "#/components/schemas/Source"
+    Source:
+      type: object
+      properties:
+        type:
+          type: string
+        width:
+          type: integer
+          format: int32
+        height:
+          type: integer
+          format: int32
+        url:
+          type: string
+    UpdatePageRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          maxLength: 120
+          minLength: 0
+        body:
+          type: string
+          maxLength: 20000
+          minLength: 0
+        published:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+      required:
+      - body
+      - published
+      - title
+      - version
+    PageView:
+      type: object
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        published:
+          type: boolean
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int32
+    UpdateCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        parentId:
+          type: string
+          format: uuid
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+      required:
+      - active
+      - name
+      - slug
+      - version
+    CategoryView:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        parentId:
+          type: string
+          format: uuid
+        active:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+    CategoryOrderRequest:
+      type: object
+      properties:
+        parentId:
+          type: string
+          format: uuid
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+          minItems: 0
+      required:
+      - ids
+    BundleImageRequest:
+      type: object
+      properties:
+        imageId:
+          type: string
+          format: uuid
+        alt:
+          type: string
+          maxLength: 200
+          minLength: 0
+      required:
+      - imageId
+    BundleItemRequest:
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          format: int32
+          maximum: 99
+          minimum: 1
+      required:
+      - productId
+    UpdateBundleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        sku:
+          type: string
+          maxLength: 60
+          minLength: 0
+        description:
+          type: string
+          maxLength: 4000
+          minLength: 0
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BundleItemRequest"
+          maxItems: 20
+          minItems: 0
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/BundleImageRequest"
+          maxItems: 10
+          minItems: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - images
+      - items
+      - name
+      - sku
+      - slug
+      - version
+    BundleDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        sku:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+        wasPublished:
+          type: boolean
+        pricingMode:
+          type: string
+          enum:
+          - SUM_OF_ITEMS
+          - FIXED_PRICE
+        fixedPrice:
+          type: string
+        separatePrice:
+          type: string
+        price:
+          type: string
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        visible:
+          type: boolean
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BundleItemView"
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/BundleImageView"
+        version:
+          type: integer
+          format: int32
+    BundleImageView:
+      type: object
+      properties:
+        image:
+          $ref: "#/components/schemas/MediaAsset"
+        alt:
+          type: string
+    BundleItemView:
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sku:
+          type: string
+        brandName:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        price:
+          type: string
+        visible:
+          type: boolean
+        image:
+          $ref: "#/components/schemas/MediaAsset"
+        quantity:
+          type: integer
+          format: int32
+    UpdateBrandRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        tagline:
+          type: string
+          maxLength: 160
+          minLength: 0
+        description:
+          type: string
+          maxLength: 2000
+          minLength: 0
+        logoId:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          format: int32
+      required:
+      - name
+      - slug
+      - version
+    ThemeCheck:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+    ThemeRequest:
+      type: object
+      properties:
+        primaryColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        secondaryColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        accentColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        backgroundColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        textColor:
+          type: string
+          pattern: "^#[0-9A-Fa-f]{6}$"
+        font:
+          type: string
+          enum:
+          - SANS
+          - SERIF
+          - ROUNDED
+        radius:
+          type: string
+          enum:
+          - NONE
+          - SMALL
+          - MEDIUM
+          - LARGE
+        faviconId:
+          type: string
+          format: uuid
+      required:
+      - accentColor
+      - backgroundColor
+      - font
+      - primaryColor
+      - radius
+      - secondaryColor
+      - textColor
+    UpdateThemeRequest:
+      type: object
+      properties:
+        theme:
+          $ref: "#/components/schemas/ThemeRequest"
+        version:
+          type: integer
+          format: int32
+      required:
+      - theme
+      - version
+    FaqRequest:
+      type: object
+      properties:
+        question:
+          type: string
+          maxLength: 200
+          minLength: 0
+        answer:
+          type: string
+          maxLength: 2000
+          minLength: 0
+      required:
+      - answer
+      - question
+    SectionRequest:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - HERO
+          - STORY
+          - FEATURED
+          - FAQ
+        title:
+          type: string
+          maxLength: 120
+          minLength: 0
+        body:
+          type: string
+          maxLength: 4000
+          minLength: 0
+        buttonLabel:
+          type: string
+          maxLength: 40
+          minLength: 0
+        imageAlt:
+          type: string
+          maxLength: 200
+          minLength: 0
+        desktopImageId:
+          type: string
+          format: uuid
+        mobileImageId:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/FaqRequest"
+          maxItems: 30
+          minItems: 0
+        enabled:
+          type: boolean
+      required:
+      - enabled
+      - type
+    UpdateSectionsRequest:
+      type: object
+      properties:
+        sections:
+          type: array
+          items:
+            $ref: "#/components/schemas/SectionRequest"
+          maxItems: 20
+          minItems: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - sections
+      - version
+    FeaturedRequest:
+      type: object
+      properties:
+        productIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 12
+          minItems: 0
+      required:
+      - productIds
+    Summary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        sku:
+          type: string
+        brandName:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        priceCurrency:
+          type: string
+          enum:
+          - BOB
+          - USD
+        basePrice:
+          type: string
+        price:
+          type: string
+        image:
+          $ref: "#/components/schemas/MediaAsset"
+    ChangeRateRequest:
+      type: object
+      properties:
+        exchangeRate:
+          type: number
+          minimum: 0.0001
+        reason:
+          type: string
+          maxLength: 200
+          minLength: 0
+        confirmLargeChange:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+      required:
+      - exchangeRate
+      - version
+    OrderRequest:
+      type: object
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+          maxItems: 500
+          minItems: 0
+      required:
+      - ids
+    ScheduleRequest:
+      type: object
+      properties:
+        dailyEnabled:
+          type: boolean
+        dailyAt:
+          type: string
+          format: time-local
+        keepDaily:
+          type: integer
+          format: int32
+          maximum: 60
+          minimum: 1
+        keepWeekly:
+          type: integer
+          format: int32
+          maximum: 52
+          minimum: 0
+        keepDays:
+          type: integer
+          format: int32
+          maximum: 365
+          minimum: 1
+        version:
+          type: integer
+          format: int32
+      required:
+      - dailyAt
+      - dailyEnabled
+      - keepDaily
+      - keepDays
+      - keepWeekly
+      - version
+    Schedule:
+      type: object
+      properties:
+        dailyEnabled:
+          type: boolean
+        dailyAt:
+          type: string
+          format: time-local
+        keepDaily:
+          type: integer
+          format: int32
+        keepWeekly:
+          type: integer
+          format: int32
+        keepDays:
+          type: integer
+          format: int32
+        version:
+          type: integer
+          format: int32
+    Registered:
+      type: object
+      properties:
+        reference:
+          type: string
+        token:
+          type: string
+    QuoteItem:
+      type: object
+      properties:
+        product:
+          type: string
+          maxLength: 80
+          minLength: 0
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        bundle:
+          type: string
+          maxLength: 80
+          minLength: 0
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        quantity:
+          type: integer
+          format: int32
+          maximum: 999
+          minimum: 1
+    QuoteRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuoteItem"
+          maxItems: 100
+          minItems: 0
+      required:
+      - items
+    Brand:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+    Part:
+      type: object
+      properties:
+        name:
+          type: string
+        brandName:
+          type: string
+        sku:
+          type: string
+        netContent:
+          type: string
+        quantity:
+          type: integer
+          format: int32
+    Quote:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuoteLine"
+        missing:
+          type: array
+          items:
+            type: string
+        missingBundles:
+          type: array
+          items:
+            type: string
+        subtotal:
+          type: string
+        currency:
+          type: string
+    QuoteLine:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - PRODUCT
+          - BUNDLE
+        requested:
+          type: string
+        product:
+          type: string
+        name:
+          type: string
+        brand:
+          $ref: "#/components/schemas/Brand"
+        netContent:
+          type: string
+        image:
+          $ref: "#/components/schemas/MediaImage"
+        imageAlt:
+          type: string
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        quantity:
+          type: integer
+          format: int32
+        unitPrice:
+          type: string
+        lineTotal:
+          type: string
+        components:
+          type: array
+          items:
+            $ref: "#/components/schemas/Part"
+    AcceptRequest:
+      type: object
+      properties:
+        revision:
+          type: integer
+          format: int32
+      required:
+      - revision
+    PrivateDetail:
+      type: object
+      properties:
+        order:
+          $ref: "#/components/schemas/Detail"
+        accessExpiresAt:
+          type: string
+          format: date-time
+    WhatsappClick:
+      type: object
+      properties:
+        place:
+          type: string
+          enum:
+          - ORDER
+          - CART
+          - CONTACT
+          - HELP
+          - OTHER
+      required:
+      - place
+    ReorderLine:
+      type: object
+      properties:
+        type:
+          type: string
+          enum:
+          - PRODUCT
+          - BUNDLE
+        product:
+          type: string
+        name:
+          type: string
+        quantity:
+          type: integer
+          format: int32
+        previousPrice:
+          type: string
+        unitPrice:
+          type: string
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        contentChanged:
+          type: boolean
+    TokenRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 100
+          minLength: 0
+      required:
+      - token
+    ResetPasswordRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          maxLength: 100
+          minLength: 0
+        newPassword:
+          type: string
+          maxLength: 128
+          minLength: 12
+      required:
+      - newPassword
+      - token
+    EmailRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+      required:
+      - email
+    RegisterRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 128
+          minLength: 12
+      required:
+      - email
+      - name
+      - password
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          maxLength: 254
+          minLength: 0
+        password:
+          type: string
+          maxLength: 128
+          minLength: 0
+      required:
+      - email
+      - password
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        username:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+        roleName:
+          type: string
+        protectedRole:
+          type: boolean
+        mustChangePassword:
+          type: boolean
+        permissions:
+          type: array
+          items:
+            type: string
+    CreateGoalRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        icon:
+          type: string
+          enum:
+          - GENERAL
+          - ENERGY
+          - DIGESTION
+          - SLEEP
+          - SKIN
+          - IMMUNITY
+          - JOINTS
+          - HEART
+          - MIND
+          - WEIGHT
+      required:
+      - icon
+      - name
+      - slug
+    CreateUserRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+          pattern: "^[A-Za-z0-9][A-Za-z0-9._-]{2,49}$"
+        email:
+          type: string
+          format: email
+          maxLength: 254
+          minLength: 0
+        fullName:
+          type: string
+          maxLength: 120
+          minLength: 0
+        roleId:
+          type: string
+          format: uuid
+        currentPassword:
+          type: string
+          maxLength: 128
+          minLength: 0
+      required:
+      - email
+      - fullName
+      - roleId
+      - username
+    UserWithPassword:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/UserView"
+        temporaryPassword:
+          type: string
+    CreateRoleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        description:
+          type: string
+          maxLength: 300
+          minLength: 0
+        permissions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          maxItems: 200
+          minItems: 0
+          uniqueItems: true
+      required:
+      - name
+      - permissions
+    CreateProductRequest:
+      type: object
+      properties:
+        brandId:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        sku:
+          type: string
+          maxLength: 60
+          minLength: 0
+        basePrice:
+          type: number
+          minimum: 0.01
+        price:
+          type: string
+      required:
+      - brandId
+      - name
+      - sku
+      - slug
+    ProductVersionRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int32
+      required:
+      - version
+    ShipRequest:
+      type: object
+      properties:
+        note:
+          type: string
+          maxLength: 300
+          minLength: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - version
+    AdminDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        version:
+          type: integer
+          format: int32
+        order:
+          $ref: "#/components/schemas/Detail"
+        withAccount:
+          type: boolean
+        linkExpiresAt:
+          type: string
+          format: date-time
+        requested:
+          type: array
+          items:
+            $ref: "#/components/schemas/Requested"
+        quotes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Revision"
+        payments:
+          type: array
+          items:
+            $ref: "#/components/schemas/Movement"
+        history:
+          type: array
+          items:
+            $ref: "#/components/schemas/Event"
+        qrReady:
+          type: boolean
+    Event:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - PENDING_CONFIRMATION
+          - PENDING_ACCEPTANCE
+          - CONFIRMED
+          - PAID
+          - SHIPPED
+          - DELIVERED
+          - CANCELLED
+          - EXPIRED
+          - REFUNDED
+        actorType:
+          type: string
+        actor:
+          type: string
+        reason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Movement:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - PAYMENT
+          - REFUND
+        amount:
+          type: string
+        bankReference:
+          type: string
+        note:
+          type: string
+        recordedBy:
+          type: string
+        recordedAt:
+          type: string
+          format: date-time
+    Requested:
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        bundleId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        brandName:
+          type: string
+        sku:
+          type: string
+        netContent:
+          type: string
+        quantity:
+          type: integer
+          format: int32
+        unitPrice:
+          type: string
+        currentPrice:
+          type: string
+        currentAvailability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        components:
+          type: array
+          items:
+            $ref: "#/components/schemas/Part"
+        contentChanged:
+          type: boolean
+    Revision:
+      type: object
+      properties:
+        revision:
+          type: integer
+          format: int32
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Item"
+        subtotal:
+          type: string
+        shippingAmount:
+          type: string
+        total:
+          type: string
+        message:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        acceptedAt:
+          type: string
+          format: date-time
+        replacedAt:
+          type: string
+          format: date-time
+    PaymentRequest:
+      type: object
+      properties:
+        amount:
+          type: string
+          pattern: "[0-9]{1,10}(\\.[0-9]{1,2})?"
+        bankReference:
+          type: string
+          maxLength: 80
+          minLength: 0
+        note:
+          type: string
+          maxLength: 300
+          minLength: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - amount
+      - version
+    RefundRequest:
+      type: object
+      properties:
+        amount:
+          type: string
+          pattern: "[0-9]{1,10}(\\.[0-9]{1,2})?"
+        bankReference:
+          type: string
+          maxLength: 80
+          minLength: 0
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - amount
+      - reason
+      - version
+    VersionRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int32
+      required:
+      - version
+    CancelRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          maxLength: 300
+          minLength: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - reason
+      - version
+    NewLink:
+      type: object
+      properties:
+        token:
+          type: string
+        order:
+          $ref: "#/components/schemas/AdminDetail"
+    ImportSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        creates:
+          type: integer
+          format: int32
+        updates:
+          type: integer
+          format: int32
+        unchanged:
+          type: integer
+          format: int32
+        errors:
+          type: integer
+          format: int32
+        applied:
+          type: integer
+          format: int32
+        failed:
+          type: integer
+          format: int32
+        pending:
+          type: integer
+          format: int32
+    PhotoImport:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        ready:
+          type: integer
+          format: int32
+        errors:
+          type: integer
+          format: int32
+        applied:
+          type: integer
+          format: int32
+        failed:
+          type: integer
+          format: int32
+        pending:
+          type: integer
+          format: int32
+        files:
+          type: array
+          items:
+            $ref: "#/components/schemas/PhotoRow"
+    PhotoRow:
+      type: object
+      properties:
+        number:
+          type: integer
+          format: int32
+        fileName:
+          type: string
+        productId:
+          type: string
+          format: uuid
+        productName:
+          type: string
+        position:
+          type: integer
+          format: int32
+        action:
+          type: string
+        reason:
+          type: string
+        result:
+          type: string
+        failure:
+          type: string
+    EraseRequest:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 200
+          minLength: 0
+        version:
+          type: integer
+          format: int32
+      required:
+      - version
+    CustomerDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          enum:
+          - PENDING_VERIFICATION
+          - ACTIVE
+          - DISABLED
+        createdAt:
+          type: string
+          format: date-time
+        version:
+          type: integer
+          format: int32
+        erased:
+          type: boolean
+    CustomerSearch:
+      type: object
+      properties:
+        query:
+          type: string
+          maxLength: 254
+          minLength: 0
+      required:
+      - query
+    CustomerRow:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+          enum:
+          - PENDING_VERIFICATION
+          - ACTIVE
+          - DISABLED
+    PageResponseCustomerRow:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerRow"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    CreateCategoryRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        parentId:
+          type: string
+          format: uuid
+      required:
+      - name
+      - slug
+    CreateBundleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        sku:
+          type: string
+          maxLength: 60
+          minLength: 0
+      required:
+      - name
+      - sku
+      - slug
+    BundleVersionRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          format: int32
+      required:
+      - version
+    CreateBrandRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 80
+          minLength: 0
+        slug:
+          type: string
+          maxLength: 80
+          minLength: 2
+          pattern: "[a-z0-9]+(-[a-z0-9]+)*"
+        priceCurrency:
+          type: string
+          enum:
+          - BOB
+          - USD
+        exchangeRate:
+          type: number
+          maximum: 9999
+          minimum: 0.0001
+      required:
+      - name
+      - priceCurrency
+      - slug
+    RatePreviewRequest:
+      type: object
+      properties:
+        exchangeRate:
+          type: number
+          minimum: 0.0001
+      required:
+      - exchangeRate
+    PendingOrder:
+      type: object
+      properties:
+        reference:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    PriceChange:
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        name:
+          type: string
+        sku:
+          type: string
+        basePrice:
+          type: string
+        currentPrice:
+          type: string
+        newPrice:
+          type: string
+    RatePreview:
+      type: object
+      properties:
+        currentRate:
+          type: string
+        newRate:
+          type: string
+        variationPercent:
+          type: string
+        requiresConfirmation:
+          type: boolean
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/PriceChange"
+        pendingOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/PendingOrder"
+    Backup:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        origin:
+          type: string
+        status:
+          type: string
+        requestedBy:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+        finishedAt:
+          type: string
+          format: date-time
+        fileName:
+          type: string
+        sizeBytes:
+          type: integer
+          format: int64
+        checksum:
+          type: string
+        schemaVersion:
+          type: integer
+          format: int32
+        appVersion:
+          type: string
+        notice:
+          type: string
+        copiedAt:
+          type: string
+          format: date-time
+    RestoreBody:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          maxLength: 128
+          minLength: 0
+    RestoreRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        backupId:
+          type: string
+          format: uuid
+        fileName:
+          type: string
+        backupDate:
+          type: string
+          format: date-time
+        requestedBy:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+    ProfileRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+          minLength: 0
+        phone:
+          type: string
+          pattern: "^$|^\\+?[0-9][0-9 -]{5,18}$"
+      required:
+      - name
+    UserStatusRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+      required:
+      - enabled
+      - version
+    ChangePriceRequest:
+      type: object
+      properties:
+        basePrice:
+          type: number
+          minimum: 0.01
+        price:
+          type: string
+        version:
+          type: integer
+          format: int32
+      required:
+      - basePrice
+      - version
+    CustomerStatusRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        version:
+          type: integer
+          format: int32
+      required:
+      - enabled
+      - version
+    BundlePriceRequest:
+      type: object
+      properties:
+        pricingMode:
+          type: string
+          enum:
+          - SUM_OF_ITEMS
+          - FIXED_PRICE
+        fixedPrice:
+          type: number
+          minimum: 0.01
+        version:
+          type: integer
+          format: int32
+      required:
+      - pricingMode
+      - version
+    PublicGoal:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        icon:
+          type: string
+          enum:
+          - GENERAL
+          - ENERGY
+          - DIGESTION
+          - SLEEP
+          - SKIN
+          - IMMUNITY
+          - JOINTS
+          - HEART
+          - MIND
+          - WEIGHT
     SystemHealthResponse:
       type: object
       properties:
         status:
           type: string
+    PageLink:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+    PublicSettings:
+      type: object
+      properties:
+        siteName:
+          type: string
+        whatsapp:
+          type: string
+        email:
+          type: string
+        city:
+          type: string
+        address:
+          type: string
+        openingHours:
+          type: string
+        about:
+          type: string
+        facebookUrl:
+          type: string
+        instagramUrl:
+          type: string
+        tiktokUrl:
+          type: string
+        orders:
+          $ref: "#/components/schemas/Rules"
+        pages:
+          type: array
+          items:
+            $ref: "#/components/schemas/PageLink"
+        bundles:
+          type: boolean
+        texts:
+          $ref: "#/components/schemas/Values"
+    Rules:
+      type: object
+      properties:
+        maxQuantity:
+          type: integer
+          format: int32
+        maxProducts:
+          type: integer
+          format: int32
+        nameRequired:
+          type: boolean
+        phoneRequired:
+          type: boolean
+    Link:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+    PageResponsePublicCard:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicCard"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    PublicCard:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        brand:
+          $ref: "#/components/schemas/Link"
+        price:
+          type: string
+        currency:
+          type: string
+        presentation:
+          type: string
+          enum:
+          - CAPSULES
+          - POWDER
+          - DRINK
+          - CREAM
+          - OTHER
+        netContent:
+          type: string
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        image:
+          $ref: "#/components/schemas/MediaImage"
+        imageAlt:
+          type: string
+    PublicDetail:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        sku:
+          type: string
+        brand:
+          $ref: "#/components/schemas/Link"
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/Link"
+        goals:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicGoal"
+        price:
+          type: string
+        currency:
+          type: string
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        presentation:
+          type: string
+          enum:
+          - CAPSULES
+          - POWDER
+          - DRINK
+          - CREAM
+          - OTHER
+        netContent:
+          type: string
+        description:
+          type: string
+        ingredients:
+          type: string
+        directions:
+          type: string
+        warnings:
+          type: string
+        allergens:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicPhoto"
+        related:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicCard"
+    PublicPhoto:
+      type: object
+      properties:
+        image:
+          $ref: "#/components/schemas/MediaImage"
+        alt:
+          type: string
+    PublicPage:
+      type: object
+      properties:
+        title:
+          type: string
+        slug:
+          type: string
+        body:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+    PublicCategory:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicCategory"
+    BundleBrand:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+    PublicBundle:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        sku:
+          type: string
+        description:
+          type: string
+        price:
+          type: string
+        separatePrice:
+          type: string
+        currency:
+          type: string
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicBundlePhoto"
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PublicBundleItem"
+    PublicBundleItem:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        brand:
+          $ref: "#/components/schemas/BundleBrand"
+        netContent:
+          type: string
+        quantity:
+          type: integer
+          format: int32
+        unitPrice:
+          type: string
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        image:
+          $ref: "#/components/schemas/MediaImage"
+    PublicBundlePhoto:
+      type: object
+      properties:
+        image:
+          $ref: "#/components/schemas/MediaImage"
+        alt:
+          type: string
+    PublicSummary:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        tagline:
+          type: string
+        logo:
+          $ref: "#/components/schemas/MediaImage"
+        theme:
+          $ref: "#/components/schemas/PublicTheme"
+    PublicTheme:
+      type: object
+      properties:
+        primaryColor:
+          type: string
+        secondaryColor:
+          type: string
+        accentColor:
+          type: string
+        backgroundColor:
+          type: string
+        textColor:
+          type: string
+        font:
+          type: string
+          enum:
+          - SANS
+          - SERIF
+          - ROUNDED
+        radius:
+          type: string
+          enum:
+          - NONE
+          - SMALL
+          - MEDIUM
+          - LARGE
+        favicon:
+          $ref: "#/components/schemas/MediaImage"
+    CustomerOrderSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        status:
+          type: string
+          enum:
+          - PENDING_CONFIRMATION
+          - PENDING_ACCEPTANCE
+          - CONFIRMED
+          - PAID
+          - SHIPPED
+          - DELIVERED
+          - CANCELLED
+          - EXPIRED
+          - REFUNDED
+        createdAt:
+          type: string
+          format: date-time
+        products:
+          type: integer
+          format: int32
+        subtotal:
+          type: string
+        total:
+          type: string
+        currency:
+          type: string
+    PageResponseCustomerOrderSummary:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomerOrderSummary"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    PageResponseUserView:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserView"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    PageResponseSummary:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Summary"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    Options:
+      type: object
+      properties:
+        brands:
+          type: array
+          items:
+            $ref: "#/components/schemas/BrandOption"
+        categories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryView"
+        goals:
+          type: array
+          items:
+            $ref: "#/components/schemas/GoalView"
+    PermissionView:
+      type: object
+      properties:
+        code:
+          type: string
+        module:
+          type: string
+        description:
+          type: string
+    PageResponseRow:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Row"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    Row:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        reference:
+          type: string
+        status:
+          type: string
+          enum:
+          - PENDING_CONFIRMATION
+          - PENDING_ACCEPTANCE
+          - CONFIRMED
+          - PAID
+          - SHIPPED
+          - DELIVERED
+          - CANCELLED
+          - EXPIRED
+          - REFUNDED
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+        city:
+          type: string
+        contactName:
+          type: string
+        withAccount:
+          type: boolean
+        products:
+          type: integer
+          format: int32
+        subtotal:
+          type: string
+        total:
+          type: string
+    StoreSummary:
+      type: object
+      properties:
+        pending:
+          type: integer
+          format: int64
+        awaitingAcceptance:
+          type: integer
+          format: int64
+        confirmed:
+          type: integer
+          format: int64
+        verifiedPayments:
+          type: integer
+          format: int64
+        publishedProducts:
+          type: integer
+          format: int64
+    PageResponseMediaAsset:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MediaAsset"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    ImportPreview:
+      type: object
+      properties:
+        summary:
+          $ref: "#/components/schemas/ImportSummary"
+        rows:
+          $ref: "#/components/schemas/PageResponseImportRow"
+    ImportRow:
+      type: object
+      properties:
+        number:
+          type: integer
+          format: int32
+        action:
+          type: string
+        brand:
+          type: string
+        sku:
+          type: string
+        name:
+          type: string
+        currency:
+          type: string
+        basePrice:
+          type: string
+        price:
+          type: string
+        reason:
+          type: string
+        result:
+          type: string
+        failure:
+          type: string
+    PageResponseImportRow:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImportRow"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    BundleSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        sku:
+          type: string
+        status:
+          type: string
+          enum:
+          - DRAFT
+          - PUBLISHED
+          - ARCHIVED
+        price:
+          type: string
+        availability:
+          type: string
+          enum:
+          - AVAILABLE
+          - ON_REQUEST
+          - OUT_OF_STOCK
+        visible:
+          type: boolean
+        products:
+          type: integer
+          format: int32
+        image:
+          $ref: "#/components/schemas/MediaAsset"
+    PageResponseBundleSummary:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BundleSummary"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    RateChange:
+      type: object
+      properties:
+        oldRate:
+          type: string
+        newRate:
+          type: string
+        reason:
+          type: string
+        productsAffected:
+          type: integer
+          format: int32
+        changedBy:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+    Overview:
+      type: object
+      properties:
+        backups:
+          $ref: "#/components/schemas/PageResponseBackup"
+        workerOnline:
+          type: boolean
+        restoreRequest:
+          $ref: "#/components/schemas/RestoreRequest"
+    PageResponseBackup:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Backup"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    AuditEntry:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        occurredAt:
+          type: string
+          format: date-time
+        actorType:
+          type: string
+        actorId:
+          type: string
+          format: uuid
+        actorLabel:
+          type: string
+        action:
+          type: string
+        resourceType:
+          type: string
+        resourceId:
+          type: string
+        changes:
+          type: object
+          additionalProperties: {}
+        requestId:
+          type: string
+    PageResponseAuditEntry:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/AuditEntry"
+        page:
+          type: integer
+          format: int32
+        size:
+          type: integer
+          format: int32
+        total:
+          type: integer
+          format: int64
+    Interest:
+      type: object
+      properties:
+        since:
+          type: string
+          format: date
+        whatsapp:
+          type: array
+          items:
+            $ref: "#/components/schemas/PlaceCount"
+        searches:
+          type: array
+          items:
+            $ref: "#/components/schemas/TermCount"
+    PlaceCount:
+      type: object
+      properties:
+        place:
+          type: string
+          enum:
+          - ORDER
+          - CART
+          - CONTACT
+          - HELP
+          - OTHER
+        hits:
+          type: integer
+          format: int64
+    TermCount:
+      type: object
+      properties:
+        term:
+          type: string
+        hits:
+          type: integer
+          format: int64
+        lastDay:
+          type: string
+          format: date

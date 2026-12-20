@@ -2,6 +2,19 @@
 saludplena:
   flyway:
     mode: migrate
+  orders:
+    # Las pruebas vencen los pedidos cuando lo necesitan.
+    expiry-check: 1h
+  media:
+    root: target/media
+  backups:
+    dir: target/backups
+  outbox:
+    # Las pruebas llaman al trabajador cuando lo necesitan.
+    poll-delay: 1h
+
+# Valor fijo solo para pruebas; no protege nada real.
+app_encryption_key: clave-fija-solo-para-pruebas-automaticas
 
 springdoc:
   api-docs:

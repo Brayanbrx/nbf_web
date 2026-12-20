@@ -1,6 +1,6 @@
 # ADR-0004 — Dos tipos de identidad con sesiones de servidor
 
-**Estado:** Propuesta · **Fecha:** 2026-12-17 · **Implementa:** F2
+**Estado:** Aceptada (2026-12-19), implementada en F2 · **Fecha:** 2026-12-17
 
 ## Contexto
 
@@ -13,6 +13,13 @@ El sistema tiene personal administrativo (RBAC dinámico) y clientes opcionales 
 - **Una identidad autenticada por navegador** en V1: cambiar de identidad cierra y recrea la sesión. Si más adelante se necesita coexistencia admin/cliente en el mismo navegador, se diseña con otra ADR.
 - Inactividad 30 min, máximo absoluto 8 h, rotación del ID de sesión al autenticar, `auth_version` para revocar en la siguiente petición.
 - Contraseñas con `DelegatingPasswordEncoder` (Argon2id o BCrypt sin truncado silencioso; con BCrypt, validar que la longitud en bytes no supere 72 o aplicar pre-hash documentado).
+
+## Implementación (F2)
+
+- Cookie `__Host-SESSION`. En la sesión solo hay cadenas: tipo, ID, `auth_version` y hora de acceso. Estado, rol y permisos se leen de la base en cada petición.
+- Contraseñas con BCrypt (coste 12) sobre un pre-hash SHA-384, identificadas como `{bcrypt-sha384}`: ninguna contraseña se trunca y el algoritmo se puede cambiar después.
+- El módulo `security` no conoce a `users` ni a `customers`: cada uno aporta su `PrincipalStateLoader`.
+- Los enlaces de correo llevan el token en el fragmento (`#token=`), que el navegador no envía al servidor. En la base solo queda su hash SHA-256.
 
 ## Consecuencias
 

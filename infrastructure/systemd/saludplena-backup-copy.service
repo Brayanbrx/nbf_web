@@ -1,0 +1,12 @@
+# Envía fuera del servidor, cifrados, los respaldos que falten (scripts/backup.sh).
+[Unit]
+Description=Salud Plena: copia externa de respaldos
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=saludplena
+WorkingDirectory=/opt/saludplena
+ExecStart=/usr/bin/bash scripts/backup.sh prod copy
+TimeoutStartSec=2h

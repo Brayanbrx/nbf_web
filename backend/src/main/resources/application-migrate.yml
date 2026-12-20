@@ -10,6 +10,8 @@ spring:
       maximum-pool-size: 2
   flyway:
     clean-disabled: true
+  autoconfigure:
+    exclude: []
 
 saludplena:
   flyway:

@@ -1,0 +1,29 @@
+/*
+ * Tipografías propias (OFL, licencias en ./fonts), variables y recortadas al alfabeto latino.
+ * Figtree es la de Salud Plena. Las otras tres son las que una marca puede elegir en el panel:
+ * el navegador solo descarga la que la página usa.
+ */
+@font-face {
+  font-family: 'Figtree';
+  src: url('./fonts/figtree.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Archivo';
+  src: url('./fonts/archivo.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Literata';
+  src: url('./fonts/literata.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Nunito';
+  src: url('./fonts/nunito.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}

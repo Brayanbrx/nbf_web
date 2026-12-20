@@ -11,13 +11,40 @@ services:
 
   gateway:
     environment:
-      SITE_DOMAIN: "http://gateway, http://localhost"
+      # HTTPS con la CA interna de Caddy: las cookies de sesión son Secure y __Host-.
+      SITE_DOMAIN: "https://gateway, https://localhost"
     volumes:
       - ./infrastructure/caddy/Caddyfile.prod:/etc/caddy/Caddyfile:ro
+      - ./infrastructure/caddy/site.d/test-tls-internal.caddy:/etc/caddy/site.d/test-tls-internal.caddy:ro
+
+  backend:
+    environment:
+      MAIL_HOST: mailpit
+      MAIL_PORT: "1025"
+      PUBLIC_BASE_URL: https://gateway
+      # Todas las pruebas E2E salen de la misma IP; los límites reales se prueban en integración.
+      RATE_LIMIT_LOGIN_IP: "2000"
+      RATE_LIMIT_EMAIL_IP: "2000"
+      RATE_LIMIT_TOKEN_IP: "2000"
+      RATE_LIMIT_ORDER_IP: "2000"
+      RATE_LIMIT_ORDER_QUOTE_IP: "20000"
+      OUTBOX_POLL_DELAY: 500ms
+    networks: [app, data, mail]
+
+  # Capturador SMTP: las pruebas leen aquí los enlaces de verificación. Nunca reenvía nada.
+  mailpit:
+    image: axllent/mailpit:v1.35.1@sha256:1f1a10999bb1ff72519f4d2693b1e08d878dd90f3beeb6abb5ecf1889f960721
+    networks: [mail]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   storefront:
     environment:
       NG_ALLOWED_HOSTS: "gateway,localhost"
+      PUBLIC_BASE_URL: https://gateway
 
   # Pruebas del backend (unitarias + integración con PostgreSQL real). Sin acceso al socket de Docker:
   # usa la base `db` de este proyecto mediante TEST_DB_URL. Trabaja sobre una copia en un directorio
@@ -36,11 +63,13 @@ services:
         work="$$(mktemp -d)"
         tar -C /src --exclude=./target -cf - . | tar -C "$$work" -xf -
         cd "$$work"
+        sh docker/mvn-retry.sh -B -ntp -q dependency:go-offline
         status=0
         sh ./mvnw -B -ntp verify || status=$$?
         mkdir -p /reports/backend
         cp -r target/surefire-reports target/failsafe-reports /reports/backend/ 2>/dev/null || true
         cp target/openapi/openapi.yaml /reports/backend/openapi.yaml 2>/dev/null || true
+        cp target/openapi/permissions.md /reports/backend/permissions.md 2>/dev/null || true
         exit $$status
     environment:
       TEST_DB_URL: jdbc:postgresql://db:5432/saludplena
@@ -81,7 +110,7 @@ services:
   # Pruebas E2E con Playwright contra el gateway de este proyecto (stack completo levantado).
   e2e:
     profiles: [test]
-    image: mcr.microsoft.com/playwright:v1.66.0-noble@sha256:34fd38488e4367bb217f88795119f8f07eb2822ee8684d7f24d3430945319bbe
+    image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
     entrypoint: ["/bin/bash", "-c"]
     command:
       - |
@@ -96,7 +125,8 @@ services:
         cp -r playwright-report test-results /reports/e2e/ 2>/dev/null || true
         exit $$status
     environment:
-      BASE_URL: http://gateway
+      BASE_URL: https://gateway
+      MAILPIT_URL: http://mailpit:8025
       CI: "true"
     volumes:
       - ./e2e:/src:ro
@@ -105,11 +135,17 @@ services:
     depends_on:
       gateway:
         condition: service_healthy
-    networks: [app, tests]
+      mailpit:
+        condition: service_healthy
+    secrets: [bootstrap_admin_password]
+    networks: [app, tests, mail]
 
 networks:
   # tests: salida a internet para descargar dependencias de compilación.
   tests: {}
+  # mail: backend, capturador y E2E; sin salida a internet.
+  mail:
+    internal: true
 
 volumes:
   maven_cache: {}

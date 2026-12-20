@@ -14,6 +14,16 @@
 https://localhost {
 	encode zstd gzip
 
+	import /etc/caddy/pages/errors.caddy
+
+	@seo path /sitemap.xml /robots.txt
+	handle @seo {
+		rewrite * /api/v1/public{path}
+		reverse_proxy backend:8080 {
+			import proxy_headers
+		}
+	}
+
 	handle /api/* {
 		reverse_proxy backend:8080 {
 			import proxy_headers

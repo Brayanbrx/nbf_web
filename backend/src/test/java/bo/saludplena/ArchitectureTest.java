@@ -33,8 +33,8 @@ class ArchitectureTest {
     @Test
     void repositoriesAreOnlyUsedInsideTheirModule() {
         for (String module : new String[] {
-                "brands", "catalog", "orders", "imports", "backups", "content", "users",
-                "customers", "notifications", "security", "media", "audit", "integrations", "system"}) {
+                "brands", "catalog", "bundles", "orders", "imports", "backups", "content", "users",
+                "customers", "notifications", "security", "media", "audit", "integrations", "system", "analytics"}) {
             String pkg = "bo.saludplena." + module + "..";
             noClasses().that().resideOutsideOfPackage(pkg)
                     .should().dependOnClassesThat(com.tngtech.archunit.core.domain.JavaClass.Predicates

@@ -1,12 +1,16 @@
+@import './fonts.css';
+
 /*
  * Tokens de Salud Plena (fuente: docs/DESIGN_SYSTEM.md, colores medidos del logo).
- * Las marcas sobrescriben las variables --sp-* en su contenedor (BrandThemeService, F5);
+ * Una marca sobrescribe las variables --sp-* en su contenedor (shared/lib/brand-theme.ts);
  * Tailwind lee siempre las variables, por eso el tema cambia sin recompilar.
  */
 :root {
   --sp-color-primary: #0053a6;
   --sp-color-primary-strong: #003e80;
   --sp-color-primary-soft: #eaf1fa;
+  --sp-color-on-primary: #ffffff; /* texto sobre el primario */
+  --sp-color-deep: #003e80; /* fondo del pie y de las franjas, siempre con texto blanco */
   --sp-color-secondary: #27a22c; /* acento: 3,34:1, no usar en texto normal */
   --sp-color-secondary-strong: #1b7f20; /* verde para texto pequeño: 5,12:1 */
   --sp-color-secondary-soft: #e8f4e8;
@@ -14,17 +18,22 @@
   --sp-color-text-muted: #4b5563;
   --sp-color-surface: #ffffff;
   --sp-color-surface-alt: #f6f8f7;
+  --sp-color-accent: #27a22c;
+  --sp-color-success: #1b7f20;
   --sp-color-danger: #b42318;
   --sp-color-warning: #b54708;
   --sp-radius: 0.75rem;
-  /* Tipografía definitiva en F5.01; mientras tanto, fuentes del sistema (sin CDN externo). */
-  --sp-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --sp-font-sans: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 @theme inline {
   --color-primary: var(--sp-color-primary);
   --color-primary-strong: var(--sp-color-primary-strong);
   --color-primary-soft: var(--sp-color-primary-soft);
+  --color-on-primary: var(--sp-color-on-primary);
+  --color-deep: var(--sp-color-deep);
+  --color-accent: var(--sp-color-accent);
+  --color-success: var(--sp-color-success);
   --color-secondary: var(--sp-color-secondary);
   --color-secondary-strong: var(--sp-color-secondary-strong);
   --color-secondary-soft: var(--sp-color-secondary-soft);
@@ -36,4 +45,15 @@
   --color-warning: var(--sp-color-warning);
   --radius-brand: var(--sp-radius);
   --font-sans: var(--sp-font-sans);
+
+  /* Escala de títulos: crece con la pantalla, sin saltos entre tamaños. */
+  --text-display: clamp(2.5rem, 1.35rem + 5.1vw, 5rem);
+  --text-display--line-height: 1;
+  --text-display--letter-spacing: -0.035em;
+  --text-headline: clamp(2rem, 1.5rem + 2.1vw, 3.25rem);
+  --text-headline--line-height: 1.08;
+  --text-headline--letter-spacing: -0.025em;
+  --text-title: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.02em;
 }

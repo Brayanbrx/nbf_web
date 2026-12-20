@@ -20,7 +20,7 @@ La [tienda](https://localhost:8443/) y el [panel](https://localhost:8443/admin/)
 | [Productos](https://localhost:8443/admin/productos) | Fichas, disponibilidad, precios y fotos. [Excel](https://localhost:8443/admin/productos/excel) identifica por marca y código. Comprueba la vista previa y los errores antes de confirmar. Las [fotos ZIP](https://localhost:8443/admin/productos/fotos) se cargan aparte |
 | [Combos](https://localhost:8443/admin/combos) | Componentes, cantidades, precio y fotos |
 | [Páginas legales](https://localhost:8443/admin/paginas) | Contenido y publicación de cada página |
-| [Respaldos](https://localhost:8443/admin/respaldos) | Creación, descarga, horario, conservación y solicitud de restauración |
+| [Respaldos](https://localhost:8443/admin/respaldos) | Creación, descarga, eliminación, horario, conservación y solicitud de restauración |
 
 Los permisos del rol determinan qué opciones aparecen. La identidad institucional, el código de la interfaz, la moneda de cobro en bolivianos y las reglas de seguridad forman parte de la aplicación. Dominio, certificados, credenciales, envío de correo y destino de copia externa se configuran en cada instalación.
 

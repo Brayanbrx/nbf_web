@@ -27,6 +27,12 @@ El plan ponía el horario en un temporizador del servidor. Aquí lo decide `ops`
 - Subir un respaldo desde el navegador no está disponible: se copia al servidor y se pasa su ruta a `restore.sh`.
 - Los datos borrados a pedido de una persona siguen en los respaldos hasta que vencen.
 
+## Ampliación del 2026-12-20: eliminar desde el panel
+
+El responsable pidió poder eliminar respaldos en el panel. Se mantiene el reparto: el backend solo anota el pedido (la base le permite escribir `delete_requested_at` y `delete_requested_by`, nada más) y `ops` borra el archivo. `ops` nunca borra el más nuevo ni el que se pidió restaurar.
+
+Cambia el riesgo: quien controle el backend o una cuenta con `backups.delete` puede hacer borrar los respaldos anteriores al último. La copia externa queda fuera de su alcance.
+
 ## Alternativas descartadas
 
 - **Dar a la aplicación acceso a Docker o al superusuario:** una falla en la web daría el control del servidor.

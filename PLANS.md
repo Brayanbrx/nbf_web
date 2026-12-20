@@ -2,7 +2,7 @@
 
 Estado global del proyecto. Documento maestro: [Plan Salud Plena v4.0](Plan%20Salud%20Plena%20v4.0.md). Cada fase tiene su archivo en [docs/phases/](docs/phases/). Estados: `TODO`, `IN_PROGRESS`, `REVIEW`, `BLOCKED`, `DONE`.
 
-**Última actualización:** 2026-12-19
+**Última actualización:** 2026-12-20
 
 ## Fases
 

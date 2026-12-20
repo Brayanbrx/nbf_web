@@ -21,6 +21,7 @@ const backup = {
 const overview = (items: object[], extra: object = {}) => ({
   backups: { items, page: 0, size: 20, total: items.length },
   workerOnline: true,
+  newestId: 'b9',
   restoreRequest: null,
   ...extra,
 });
@@ -110,6 +111,45 @@ describe('Respaldos', () => {
     expect(button(root, 'Creando respaldo…')!.disabled).toBe(true);
   });
 
+  it('eliminar pide confirmación y no se ofrece en el más nuevo', async () => {
+    const { fixture, root } = open(true, 'backups.read', 'backups.delete');
+    list(overview([{ ...backup, id: 'b9' }, backup]));
+    await fixture.whenStable();
+    const offered = [...root.querySelectorAll('li button')];
+    expect(offered.map((b) => b.textContent!.trim())).toEqual(['Eliminar']);
+    (offered[0] as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(root.textContent).toContain('No tiene copia externa');
+    http.expectNone({ method: 'DELETE' });
+    button(root, 'Eliminar respaldo')!.click();
+    http.expectOne({ method: 'DELETE', url: `${BACKUPS}/b1` }).flush(null);
+    await vi.waitFor(() =>
+      list(
+        overview([
+          { ...backup, id: 'b9' },
+          { ...backup, status: 'DELETING' },
+        ]),
+      ),
+    );
+    await fixture.whenStable();
+    expect(root.textContent).toContain('Eliminando…');
+    expect(button(root, 'Eliminar')).toBeUndefined();
+  });
+
+  it('no ofrece eliminar sin permiso ni el que se pidió restaurar', async () => {
+    const restoreRequest = { id: 'r1', backupId: 'b1', requestedBy: 'admin' };
+    const { fixture, root } = open(true, 'backups.read', 'backups.delete');
+    list(overview([backup], { restoreRequest }));
+    await fixture.whenStable();
+    expect(button(root, 'Eliminar')).toBeUndefined();
+    TestBed.resetTestingModule();
+    const other = open(true, 'backups.read', 'backups.restore');
+    list(overview([backup]));
+    await other.fixture.whenStable();
+    expect(button(other.root, 'Restaurar')).toBeDefined();
+    expect(button(other.root, 'Eliminar')).toBeUndefined();
+  });
+
   it('restaurar pide la contraseña y se puede cancelar', async () => {
     const { fixture, root } = open(true, 'backups.read', 'backups.restore');
     list(overview([backup]));
@@ -131,6 +171,7 @@ describe('Respaldos', () => {
         overview([backup], {
           restoreRequest: {
             id: 'r1',
+            backupId: 'b1',
             fileName: 'x.zip',
             backupDate: backup.requestedAt,
             requestedBy: 'admin',

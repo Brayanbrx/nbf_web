@@ -1,6 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
 import { Modal, Submission, TextField } from 'shared';
@@ -14,7 +14,7 @@ import { BackupSchedule } from './backup-schedule';
 interface Backup {
   id: string;
   origin: 'MANUAL' | 'SCHEDULED' | 'BEFORE_RESTORE';
-  status: 'REQUESTED' | 'RUNNING' | 'READY' | 'FAILED';
+  status: 'REQUESTED' | 'RUNNING' | 'READY' | 'FAILED' | 'DELETING';
   requestedBy: string | null;
   requestedAt: string;
   sizeBytes: number | null;
@@ -27,8 +27,10 @@ interface Backup {
 interface Overview {
   backups: Page<Backup>;
   workerOnline: boolean;
+  newestId: string | null;
   restoreRequest: {
     id: string;
+    backupId: string;
     fileName: string;
     backupDate: string;
     requestedBy: string;
@@ -173,6 +175,20 @@ const POLL_MS = 3000;
                         Restaurar
                       </button>
                     }
+                    @if (
+                      session.has('backups.delete') &&
+                      backup.id !== data.newestId &&
+                      backup.id !== data.restoreRequest?.backupId
+                    ) {
+                      <button
+                        type="button"
+                        class="btn-link text-danger"
+                        [attr.aria-label]="'Eliminar respaldo del ' + (backup.requestedAt | date)"
+                        (click)="askDelete(backup)"
+                      >
+                        Eliminar
+                      </button>
+                    }
                   </div>
                 } @else {
                   <p class="font-semibold">{{ states[backup.status] }}</p>
@@ -184,6 +200,11 @@ const POLL_MS = 3000;
               </li>
             }
           </ul>
+          @if (session.has('backups.delete') && data.newestId) {
+            <p class="field-hint">
+              El respaldo más nuevo no se puede eliminar. Para quitarlo, crea otro primero.
+            </p>
+          }
           <spa-pagination [data]="data.backups" (moved)="page.set($event)" />
         }
       </section>
@@ -219,6 +240,36 @@ const POLL_MS = 3000;
         </form>
       </sps-modal>
     }
+
+    @if (deleting(); as backup) {
+      <sps-modal heading="¿Eliminar este respaldo?" (dismissed)="deleting.set(null)">
+        <p>
+          Se borrará del servidor el respaldo del {{ backup.requestedAt | date }}. No se puede
+          deshacer.
+        </p>
+        <p>
+          {{
+            backup.copiedAt
+              ? 'La copia externa no se borra.'
+              : 'No tiene copia externa. Si lo puedes necesitar, descárgalo antes.'
+          }}
+        </p>
+        <spa-problem-alert class="block empty:hidden" [problem]="removing.problem()" />
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" class="btn btn-secondary" (click)="deleting.set(null)">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="btn btn-danger"
+            [disabled]="removing.pending()"
+            (click)="remove(backup)"
+          >
+            Eliminar respaldo
+          </button>
+        </div>
+      </sps-modal>
+    }
   `,
 })
 export class BackupsPage {
@@ -237,13 +288,21 @@ export class BackupsPage {
         .value()!
         .backups.items.some((b) => b.status === 'REQUESTED' || b.status === 'RUNNING'),
   );
+  private readonly changing = computed(
+    () =>
+      this.working() ||
+      (this.overview.hasValue() &&
+        this.overview.value()!.backups.items.some((b) => b.status === 'DELETING')),
+  );
   protected readonly canRestore = computed(
     () => this.session.has('backups.restore') && !!this.session.profile()?.protectedRole,
   );
   protected readonly creating = new Submission();
   protected readonly sending = new Submission();
+  protected readonly removing = new Submission();
   protected readonly notice = signal('');
   protected readonly restoring = signal<Backup | null>(null);
+  protected readonly deleting = signal<Backup | null>(null);
   protected readonly password = new FormControl('', {
     nonNullable: true,
     validators: Validators.required,
@@ -258,12 +317,19 @@ export class BackupsPage {
     RUNNING: 'Creando…',
     READY: 'Listo',
     FAILED: 'Falló',
+    DELETING: 'Eliminando…',
   };
 
   constructor() {
-    // Mientras se crea uno, la lista se actualiza sola.
+    // Al eliminar el último de una página, vuelve a la anterior.
+    effect(() => {
+      if (this.overview.hasValue() && !this.overview.value()!.backups.items.length) {
+        this.page.update((page) => Math.max(0, page - 1));
+      }
+    });
+    // Mientras se crea o se elimina uno, la lista se actualiza sola.
     const timer = setInterval(() => {
-      if (this.working() && !this.overview.isLoading()) {
+      if (this.changing() && !this.overview.isLoading()) {
         this.overview.reload();
       }
     }, POLL_MS);
@@ -307,6 +373,23 @@ export class BackupsPage {
       this.notice.set('Restauración pedida. Avisa a quien administra el servidor.');
       this.overview.reload();
     }
+  }
+
+  protected askDelete(backup: Backup): void {
+    this.notice.set('');
+    this.removing.clear();
+    this.deleting.set(backup);
+  }
+
+  protected async remove(backup: Backup): Promise<void> {
+    const done = await this.removing.run(() =>
+      firstValueFrom(this.http.delete(`${this.base}/${backup.id}`)),
+    );
+    if (done) {
+      this.deleting.set(null);
+      this.notice.set('Respaldo eliminado. El archivo se borra en unos segundos.');
+    }
+    this.overview.reload();
   }
 
   protected async cancelRestore(id: string): Promise<void> {

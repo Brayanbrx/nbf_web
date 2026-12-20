@@ -12,6 +12,7 @@ en cada endpoint: sin sesión → 401, con sesión y sin el permiso → 403, cli
 | PUT | `/api/v1/admin/backups/schedule` | `backups.schedule` |
 | GET | `/api/v1/admin/backups/{id}/download` | `backups.download` |
 | POST | `/api/v1/admin/backups/{id}/restore-requests` | `backups.restore` |
+| DELETE | `/api/v1/admin/backups/{id}` | `backups.delete` |
 | GET | `/api/v1/admin/backups` | `backups.read` |
 | POST | `/api/v1/admin/backups` | `backups.create` |
 | PUT | `/api/v1/admin/brands/order` | `brands.update` |

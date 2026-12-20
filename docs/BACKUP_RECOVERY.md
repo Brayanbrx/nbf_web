@@ -10,7 +10,9 @@ Para quien administra el servidor. Los comandos se ejecutan en `/opt/saludplena`
 | A mano y anterior a una restauración | Con el botón o el comando | 30 días. Se cambia en el panel |
 | Externa, cifrada | Cada 15 minutos se envían las que falten | Lo decide el destino: configura allí el vencimiento |
 
-El respaldo más nuevo nunca se borra. Cada `.zip` contiene la base, las fotos y los QR; **incluye datos de clientes**. No incluye `secrets/`, `.env` ni los certificados: guarda esos archivos aparte, en un gestor de contraseñas.
+Para quitar uno antes de tiempo, usa **Eliminar** en **Panel → Respaldos** (permiso `backups.delete`). Se borra del servidor en unos segundos y no se puede deshacer. La copia externa no se toca, y queda en **Auditoría** quién lo hizo.
+
+El respaldo más nuevo nunca se borra, ni el que se pidió restaurar. Cada `.zip` contiene la base, las fotos y los QR; **incluye datos de clientes**. No incluye `secrets/`, `.env` ni los certificados: guarda esos archivos aparte, en un gestor de contraseñas.
 
 **Objetivos:** perder como máximo 24 horas de datos y volver en menos de 2 horas.
 
@@ -116,7 +118,7 @@ Para ver qué pasa: `bash scripts/watch.sh prod --print`. En los comandos siguie
 | Incidente | Qué hacer |
 | --- | --- |
 | **La base no arranca** | `dc logs --tail 50 db`. Si falta espacio, ver la fila siguiente. Si hay datos dañados, no borres el volumen: copia `pg_data` y restaura el último respaldo en un servidor o proyecto nuevo |
-| **Disco lleno** | `df -h` y `docker system df`. Borra imágenes de versiones viejas con `docker image prune -a`, la base anterior con `backup.sh prod drop-previous` y, si hace falta, baja los días que se conservan en el panel. **Nunca** `down -v` ni `prune --volumes` |
+| **Disco lleno** | `df -h` y `docker system df`. Borra imágenes de versiones viejas con `docker image prune -a`, la base anterior con `backup.sh prod drop-previous` y, si hace falta, elimina respaldos o baja los días que se conservan en el panel. **Nunca** `down -v` ni `prune --volumes` |
 | **La tienda no responde y el panel sí** | `dc restart storefront`. Si se repite, `dc logs storefront` y vuelve a la versión anterior |
 | **Una versión nueva falla** | `bash scripts/deploy.sh prod --rollback` |
 | **Datos borrados o cambiados por error** | Mira primero **Auditoría**. Si afecta a pocos productos, corrígelos a mano. Si no, restaura |

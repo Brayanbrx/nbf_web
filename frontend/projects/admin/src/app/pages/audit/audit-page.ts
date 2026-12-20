@@ -92,6 +92,13 @@ const ACTIONS: Record<string, string> = {
   'order.link_renewed': 'Creó otro enlace privado de un pedido',
   'payment.verified': 'Registró un pago',
   'payment.refunded': 'Registró una devolución',
+  'backup.requested': 'Creó un respaldo',
+  'backup.downloaded': 'Descargó un respaldo',
+  'backup.delete_requested': 'Eliminó un respaldo',
+  'backup.schedule_changed': 'Cambió el horario de los respaldos',
+  'backup.restore_requested': 'Pidió restaurar un respaldo',
+  'backup.restore_cancelled': 'Canceló una restauración',
+  'backup.restored': 'Restauró un respaldo',
 };
 
 const ACTORS: Record<string, string> = {

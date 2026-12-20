@@ -3378,6 +3378,23 @@ paths:
       responses:
         "204":
           description: No Content
+  /api/v1/admin/backups/{id}:
+    delete:
+      tags:
+      - Respaldos
+      summary: Eliminar un respaldo; el archivo lo borra el servicio de operaciones
+        en unos segundos
+      operationId: delete_3
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        "202":
+          description: Accepted
   /api/v1/admin/backups/restore-requests/{id}:
     delete:
       tags:
@@ -6395,6 +6412,9 @@ components:
           $ref: "#/components/schemas/PageResponseBackup"
         workerOnline:
           type: boolean
+        newestId:
+          type: string
+          format: uuid
         restoreRequest:
           $ref: "#/components/schemas/RestoreRequest"
     PageResponseBackup:

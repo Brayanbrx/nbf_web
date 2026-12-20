@@ -15,7 +15,7 @@ Todo se ejecuta en contenedores con `bash scripts/test.sh` (o `.\scripts\test.ps
 
 | Guion | Qué comprueba |
 | --- | --- |
-| `bash scripts/restore-drill.sh` | Restaura en otro proyecto vacío y contrasta el contenido de 18 tablas de catálogo y configuración. Prueba archivos dañados, ausencia total de imágenes, conteos, permisos, copia cifrada, rotación y vuelta atrás. Con `dev --save` conserva el ZIP verificado en `backups/` |
+| `bash scripts/restore-drill.sh` | Restaura en otro proyecto vacío y contrasta el contenido de 18 tablas de catálogo y configuración. Prueba archivos dañados, ausencia total de imágenes, conteos, permisos, copia cifrada, rotación, eliminación pedida en el panel y vuelta atrás. Con `dev --save` conserva el ZIP verificado en `backups/` |
 | `bash scripts/release-drill.sh` | Imágenes y configuración de producción, con claves propias: desplegar, recibir los datos de este equipo, migrar, volver de versión y recuperarse de un despliegue roto. Unos 5 minutos. Con `KEEP=1` queda abierto en https://localhost:9443 para revisarlo |
 
 Los dos usan un proyecto propio, no tocan los datos de desarrollo y borran sus contenedores, volúmenes e imágenes. `scripts/test.sh` los ejecuta al final con los datos de las E2E.

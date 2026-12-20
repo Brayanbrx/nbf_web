@@ -106,6 +106,7 @@ ForeverGreen (D-10): moneda base USD, tipo de cambio inicial 9,80; solo presenta
 ## Respaldos y datos personales
 
 - Se crea un respaldo diario a la hora elegida en el panel. Al inicio se conservan 7 días, 4 semanas y 30 días de los creados a mano; se cambia en **Respaldos**.
+- Un respaldo se puede eliminar en el panel con el permiso `backups.delete`. El más nuevo y el que se pidió restaurar no se pueden eliminar.
 - Restaurar reemplaza todo por lo que había en el respaldo. Se pide en el panel y lo ejecuta quien administra el servidor.
 - **Baja de una cuenta:** borra nombre, correo, teléfono y direcciones, también en sus pedidos. Los pedidos conservan productos, importes, ciudad y fechas. Exige la cuenta desactivada y ningún pedido en curso. No se puede deshacer y el correo queda libre.
 - Conservar 24 meses el contacto de los pedidos (D-38) está pendiente de validar; no hay borrado automático.

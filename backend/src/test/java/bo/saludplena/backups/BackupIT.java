@@ -83,6 +83,34 @@ class BackupIT extends ApiIntegrationTest {
         panel.get(BACKUPS + "/" + UUID.randomUUID() + "/download").expect(404);
     }
 
+    /** El archivo lo borra ops: aquí solo queda anotado. Se comprueba en scripts/restore-drill.sh. */
+    @Test
+    void deletingIsRequestedButNeverForTheNewestOrTheOneBeingRestored() throws IOException {
+        UUID old = ready("contenido");
+        UUID restoring = ready("contenido");
+        UUID newest = ready("contenido");
+        jdbc.sql("UPDATE backups SET requested_at = now() - interval '2 days' WHERE id = ?").param(old).update();
+        jdbc.sql("UPDATE backups SET requested_at = now() - interval '1 day' WHERE id = ?").param(restoring).update();
+        String path = BACKUPS + "/" + old;
+        loggedInAdmin(createUserWith("backups.read", "backups.create", "backups.restore")).delete(path)
+                .expect(403, "FORBIDDEN");
+
+        assertThat(panel.get(BACKUPS).expect(200).<String>json("$.newestId")).isEqualTo(newest.toString());
+        panel.delete(BACKUPS + "/" + newest).expect(409, "BACKUP_IS_NEWEST");
+        panel.post(BACKUPS + "/" + restoring + "/restore-requests", Map.of("currentPassword", PASSWORD)).expect(201);
+        panel.delete(BACKUPS + "/" + restoring).expect(409, "BACKUP_IN_RESTORE");
+        assertThat(audited(newest)).isEmpty();
+
+        loggedInAdmin(createUserWith("backups.delete")).delete(path).expect(202);
+        assertThat(panel.get(BACKUPS).expect(200).<List<String>>json("$.backups.items[*].status"))
+                .containsExactly("READY", "READY", "DELETING");
+        assertThat(audited(old)).containsExactly("backup.delete_requested");
+        panel.delete(path).expect(404);
+        panel.get(path + "/download").expect(404);
+        panel.post(path + "/restore-requests", Map.of("currentPassword", PASSWORD)).expect(404);
+        panel.delete(BACKUPS + "/" + UUID.randomUUID()).expect(404);
+    }
+
     @Test
     void theScheduleIsEditableWithinLimits() {
         Result current = panel.get(BACKUPS + "/schedule").expect(200);

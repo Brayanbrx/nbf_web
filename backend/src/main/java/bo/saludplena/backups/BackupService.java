@@ -28,7 +28,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 class BackupService {
 
-    /** @param notice motivo del fallo o, si está listo, lo que le falta */
+    /**
+     * @param status el de la base, o {@code DELETING} si se pidió eliminarlo y ops todavía no lo borró
+     * @param notice motivo del fallo o, si está listo, lo que le falta
+     */
     record Backup(UUID id, String origin, String status, String requestedBy, Instant requestedAt, Instant finishedAt,
             String fileName, Long sizeBytes, String checksum, Integer schemaVersion, String appVersion, String notice,
             Instant copiedAt) {
@@ -38,8 +41,11 @@ class BackupService {
             Instant requestedAt) {
     }
 
-    /** @param workerOnline el servicio que crea los respaldos dio señal hace poco */
-    record Overview(PageResponse<Backup> backups, boolean workerOnline, RestoreRequest restoreRequest) {
+    /**
+     * @param workerOnline el servicio que crea los respaldos dio señal hace poco
+     * @param newestId     el más nuevo de los que están listos: no se puede eliminar
+     */
+    record Overview(PageResponse<Backup> backups, boolean workerOnline, UUID newestId, RestoreRequest restoreRequest) {
     }
 
     record Schedule(boolean dailyEnabled, LocalTime dailyAt, int keepDaily, int keepWeekly, int keepDays,
@@ -74,7 +80,7 @@ class BackupService {
                 SELECT EXISTS (SELECT 1 FROM backup_worker WHERE seen_at > now() - interval '2 minutes')
                     OR EXISTS (SELECT 1 FROM backups WHERE status = 'RUNNING')
                 """).query(Boolean.class).single();
-        return new Overview(new PageResponse<>(items, index, limit, total), online, openRequest());
+        return new Overview(new PageResponse<>(items, index, limit, total), online, newestId(), openRequest());
     }
 
     @Transactional
@@ -98,6 +104,29 @@ class BackupService {
         }
         audit.record("backup.downloaded", "backup", id, Map.of("fileName", backup.fileName()));
         return new Download(backup.fileName(), file);
+    }
+
+    /** Solo lo anota: el archivo lo borra ops, que vuelve a comprobar las dos condiciones. */
+    @Transactional
+    public void delete(UUID id) {
+        Backup backup = ready(id);
+        if (id.equals(newestId())) {
+            throw ApiException.conflict("BACKUP_IS_NEWEST",
+                    "El respaldo más nuevo no se puede eliminar. Crea otro primero.");
+        }
+        RestoreRequest restore = openRequest();
+        if (restore != null && id.equals(restore.backupId())) {
+            throw ApiException.conflict("BACKUP_IN_RESTORE",
+                    "Se pidió restaurar este respaldo. Cancela la restauración antes de eliminarlo.");
+        }
+        int updated = jdbc.sql("""
+                UPDATE backups SET delete_requested_at = now(), delete_requested_by = ?
+                WHERE id = ? AND status = 'READY' AND delete_requested_at IS NULL
+                """).params(label(), id).update();
+        if (updated == 0) {
+            throw ApiException.notFound();
+        }
+        audit.record("backup.delete_requested", "backup", id, Map.of("fileName", backup.fileName()));
     }
 
     @Transactional(readOnly = true)
@@ -148,8 +177,13 @@ class BackupService {
     }
 
     private Backup ready(UUID id) {
-        return jdbc.sql("SELECT * FROM backups WHERE id = ? AND status = 'READY'").param(id)
-                .query(BackupService::backup).optional().orElseThrow(ApiException::notFound);
+        return jdbc.sql("SELECT * FROM backups WHERE id = ? AND status = 'READY' AND delete_requested_at IS NULL")
+                .param(id).query(BackupService::backup).optional().orElseThrow(ApiException::notFound);
+    }
+
+    private UUID newestId() {
+        return jdbc.sql("SELECT id FROM backups WHERE status = 'READY' ORDER BY requested_at DESC LIMIT 1")
+                .query(UUID.class).optional().orElse(null);
     }
 
     private RestoreRequest openRequest() {
@@ -171,7 +205,9 @@ class BackupService {
     }
 
     private static Backup backup(ResultSet rs, int n) throws SQLException {
-        return new Backup(rs.getObject("id", UUID.class), rs.getString("origin"), rs.getString("status"),
+        String status = rs.getString("status");
+        boolean deleting = status.equals("READY") && rs.getTimestamp("delete_requested_at") != null;
+        return new Backup(rs.getObject("id", UUID.class), rs.getString("origin"), deleting ? "DELETING" : status,
                 rs.getString("requested_by"), instant(rs, "requested_at"), instant(rs, "finished_at"),
                 rs.getString("file_name"), rs.getObject("size_bytes", Long.class), rs.getString("checksum"),
                 rs.getObject("schema_version", Integer.class), rs.getString("app_version"), rs.getString("notice"),

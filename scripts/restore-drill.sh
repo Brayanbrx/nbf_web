@@ -108,7 +108,7 @@ check "no se restauraron sesiones abiertas"
 compose exec -T db psql -U postgres -d saludplena -Atc "SELECT action FROM audit_logs ORDER BY id DESC LIMIT 1" | grep -q backup.restored || die "Falta el registro en auditoría"
 check "la restauración quedó en la auditoría"
 
-step "6/7 Copia externa cifrada y rotación"
+step "6/7 Copia externa cifrada, rotación y eliminación"
 mkdir "$work/externo"
 EXTERNAL="$work/externo" BACKUP_UPLOAD_COMMAND='cp "$1" "$EXTERNAL/"' bash scripts/backup.sh drill copy > /dev/null
 [ -s "$work/externo/$name.age" ] || die "No llegó la copia externa"
@@ -128,11 +128,24 @@ compose exec -T db psql -U postgres -d saludplena -Atc "SELECT file_name FROM ba
   | compose exec -T ops sh -c 'while read -r file; do echo 1 > "/backups/$file"; done'
 ops now MANUAL > /dev/null
 ops rotate 2> /dev/null
-kept="$(compose exec -T db psql -U postgres -d saludplena -Atc "SELECT count(*) || ' ' || count(DISTINCT date_trunc('week', requested_at AT TIME ZONE 'America/La_Paz')) || ' ' || count(*) FILTER (WHERE requested_at > now() - interval '7 days 1 hour') FROM backups WHERE origin = 'SCHEDULED' AND status = 'READY'" | tr -d '\r')"
+kept="$(compose exec -T db psql -U postgres -d saludplena -Atc "SELECT count(*) FILTER (WHERE file_name LIKE '%-000000-00000000.zip') || ' ' || count(DISTINCT date_trunc('week', requested_at AT TIME ZONE 'America/La_Paz')) || ' ' || count(*) FILTER (WHERE requested_at > now() - interval '7 days 1 hour') FROM backups WHERE origin = 'SCHEDULED' AND status = 'READY'" | tr -d '\r')"
 on_disk="$(compose exec -T ops sh -c 'ls /backups/*-000000-00000000.zip | wc -l' | tr -d '\r ')"
-# Cuenta también el diario de verdad que el simulacro creó al arrancar.
-[ "$kept" = "$((on_disk + 1)) 4 7" ] || die "La rotación dejó: $kept; en disco: $on_disk"
-check "de 41 diarios quedan ${kept%% *}: los de 7 días y el último de 4 semanas"
+# Según la hora, el simulacro también creó al arrancar el diario de verdad: cuenta para los días y semanas.
+[ "$kept" = "$on_disk 4 7" ] || die "La rotación dejó: $kept; en disco: $on_disk"
+check "de 40 diarios simulados quedan ${kept%% *}: los de 7 días y el último de 4 semanas"
+# Con el usuario de la web, que solo puede anotar el pedido. Aunque los pida todos, queda el más nuevo.
+app_sql() { compose exec -T db sh -c 'PGPASSWORD="$(cat /run/secrets/db_app_password)" psql -h 127.0.0.1 -U saludplena_app -d saludplena -v ON_ERROR_STOP=1 -qAtc "$0"' "$1" | tr -d '\r'; }
+if app_sql "UPDATE backups SET status = 'DELETED'" 2> /dev/null; then die "La web pudo cambiar la lista de respaldos"; fi
+newest="$(app_sql "SELECT file_name FROM backups WHERE status = 'READY' ORDER BY requested_at DESC LIMIT 1")"
+app_sql "UPDATE backups SET delete_requested_at = now(), delete_requested_by = 'simulacro' WHERE status = 'READY'"
+for _ in $(seq 30); do
+  on_disk="$(compose exec -T ops sh -c 'cd /backups && ls saludplena-*.zip' | tr -d '\r')"
+  [ "$on_disk" != "$newest" ] || break
+  sleep 2
+done
+[ "$on_disk" = "$newest" ] || die "Al eliminar desde el panel quedaron: $on_disk"
+[ "$(app_sql "SELECT count(*) FROM backups WHERE status = 'READY'")" = 1 ] || die "La lista no coincide con el disco"
+check "al eliminar desde el panel se borran los archivos y siempre queda el más nuevo"
 
 step "7/7 Vuelta atrás"
 RESTORE_SERVICES="db backend ops" bash scripts/restore.sh drill --undo --yes > /dev/null 2>&1

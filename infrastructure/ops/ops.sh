@@ -202,6 +202,25 @@ ON CONFLICT DO NOTHING;
 SQL
 }
 
+remove() {
+  rm -f "$(archive "$1")" \
+    && sql -v name="$1" <<<"UPDATE backups SET status = 'DELETED' WHERE file_name = :'name'" \
+    && log "Respaldo $1 borrado $2"
+}
+
+# Los que se eliminaron en el panel. Aunque el panel ya lo comprueba, aquí tampoco se borra el último ni uno
+# pedido para restaurar.
+erase() {
+  sql <<'SQL' | while read -r name; do
+SELECT file_name FROM backups
+ WHERE status = 'READY' AND delete_requested_at IS NOT NULL
+   AND id <> (SELECT id FROM backups WHERE status = 'READY' ORDER BY requested_at DESC LIMIT 1)
+   AND id NOT IN (SELECT backup_id FROM restore_requests WHERE status = 'REQUESTED');
+SQL
+    remove "$name" "a pedido del panel"
+  done
+}
+
 # Conserva el más nuevo de cada día y de cada semana. Nunca borra el último ni uno pedido para restaurar.
 rotate() {
   sql <<'SQL' | while read -r name; do
@@ -218,9 +237,7 @@ SELECT r.file_name FROM ready r, s
    AND r.id <> (SELECT id FROM ready ORDER BY requested_at DESC LIMIT 1)
    AND r.id NOT IN (SELECT backup_id FROM restore_requests WHERE status = 'REQUESTED');
 SQL
-    rm -f "$(archive "$name")"
-    sql -v name="$name" <<<"UPDATE backups SET status = 'DELETED' WHERE file_name = :'name'"
-    log "Respaldo $name borrado por antigüedad"
+    remove "$name" "por antigüedad"
   done
 }
 
@@ -228,6 +245,8 @@ tick() {
   local id
   lock 1
   reconcile
+  # Antes de crear otro, para liberar espacio. Si falla, no impide los respaldos.
+  erase || log "No se pudo borrar un respaldo eliminado en el panel; se reintenta"
   schedule
   id="$(sql <<<"SELECT id FROM backups WHERE status = 'REQUESTED' LIMIT 1")"
   if [ -n "$id" ]; then

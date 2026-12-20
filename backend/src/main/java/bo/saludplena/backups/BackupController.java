@@ -85,6 +85,14 @@ class BackupController {
                 .body(new FileSystemResource(download.file()));
     }
 
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    @PreAuthorize("hasAuthority('backups.delete')")
+    @Operation(summary = "Eliminar un respaldo; el archivo lo borra el servicio de operaciones en unos segundos")
+    void delete(@PathVariable UUID id) {
+        backups.delete(id);
+    }
+
     @GetMapping("/schedule")
     @PreAuthorize("hasAuthority('backups.read')")
     @Operation(summary = "Hora del respaldo diario y cuánto se conserva")
